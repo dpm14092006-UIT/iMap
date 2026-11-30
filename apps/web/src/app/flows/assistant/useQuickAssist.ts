@@ -22,12 +22,13 @@ import {
 import { placeFromStop } from '../../../features/place-assistant/domain/stopPlace';
 import { basicPlaceFromPoint } from '../../../features/places/domain/pointPlace';
 import type { RouteApiClient } from '../../../features/routing/api/RouteApiClient';
+import type { Place } from '../../../features/places/types';
 import type { RoutePlan, TransportMode } from '../../../features/routing/types';
 import type { LatLng } from '../../../shared/geo/types';
 import { errorMessage } from '../../../shared/text/errorMessage';
 
 export type QuickAssistState =
-  | { status: 'searching'; need: QuickNeed }
+  | { status: 'searching'; need: QuickNeed; message?: string }
   | {
       status: 'found';
       need: QuickNeed;
@@ -36,6 +37,8 @@ export type QuickAssistState =
       straightMeters: number;
       /** Tuyến thật từ vị trí hiện tại; null khi dịch vụ chỉ đường lỗi. */
       plan: RoutePlan | null;
+      /** Vị trí GPS lúc tìm, làm điểm xuất phát khi ghé rồi đi tiếp. */
+      origin: Place;
       /** Cảnh báo phải quay đầu; null khi không thấy cần. */
       turnAround: TurnAround | null;
       /** Số điểm đã so quãng đường thật, và đã chắc đây là điểm gần nhất trong danh sách chưa. */
@@ -56,6 +59,9 @@ type Options = {
   onStartRoute: (plan: RoutePlan) => void;
   onOpenDirections: (place: ReturnType<typeof placeFromStop>) => void;
   readMotion?: (signal: AbortSignal) => Promise<MotionFix[]>;
+  /** Các điểm còn lại của chuyến đang dẫn (B ở cuối); rỗng khi không có chuyến nào. */
+  resumeStops?: readonly Place[];
+  notify?: (message: string) => void;
 };
 
 /** API trả tối đa chừng này địa điểm cho một lượt tìm quanh vị trí. */
@@ -74,6 +80,8 @@ export function useQuickAssist({
   onStartRoute,
   onOpenDirections,
   readMotion = sampleMotion,
+  resumeStops = [],
+  notify = () => {},
 }: Options) {
   const [state, setState] = useState<QuickAssistState | null>(null);
   const request = useRef<AbortController | null>(null);
@@ -154,6 +162,7 @@ export function useQuickAssist({
         place: chosen.place,
         straightMeters: chosen.distanceMeters,
         plan,
+        origin,
         turnAround: plan ? findTurnAround(plan.legs[0]!, headingFromFixes(fixes)) : null,
         comparedCount: [...checked.values()].filter((item) => item.roadMeters !== null).length,
         comparisonComplete: isComparisonComplete(candidates, checked, truncated),
@@ -164,16 +173,43 @@ export function useQuickAssist({
     }
   };
 
-  /** Người dùng bấm "Đi ngay". */
-  const accept = () => {
+  /**
+   * Người dùng bấm "Đi ngay". Đang có chuyến A→B thì ghé điểm này rồi đi tiếp đến các điểm còn lại,
+   * không bỏ mất B. Điểm ghé không cần nằm trên tuyến cũ: có thể ở lối rẽ hay phải quay đầu.
+   */
+  const accept = async () => {
     if (state?.status !== 'found') return;
     if (Date.now() - state.foundAt > RESULT_TTL_MS) {
       void start(state.need);
       return;
     }
+    const found = state;
+    if (!found.plan) {
+      dismiss();
+      onOpenDirections(placeFromStop(found.place));
+      return;
+    }
+    if (!resumeStops.length) {
+      dismiss();
+      onStartRoute(found.plan);
+      return;
+    }
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setState({ status: 'searching', need: found.need, message: 'Đang tính tuyến ghé rồi đi tiếp…' });
+    const detour = await routeApi.createPlan(
+      [found.origin, placeFromStop(found.place), ...resumeStops],
+      vehicle,
+    );
+    if (controller.signal.aborted) return;
     dismiss();
-    if (state.plan) onStartRoute(state.plan);
-    else onOpenDirections(placeFromStop(state.place));
+    if ('error' in detour) {
+      notify('Chưa tính được tuyến đi tiếp sau khi ghé; đang dẫn đến điểm ghé trước.');
+      onStartRoute(found.plan);
+      return;
+    }
+    onStartRoute(detour);
   };
 
   const retry = () => {

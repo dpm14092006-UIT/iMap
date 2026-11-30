@@ -6,7 +6,7 @@ Trợ lý yêu cầu tài khoản đã đăng nhập. API xác minh Bearer token
 
 ## Hỗ trợ nhanh một chạm
 
-Hàng nút theo nhu cầu (sắp hết xăng, cần đi vệ sinh, đói bụng…) ghim trên bản đồ khi không mở bảng nào và chưa dẫn đường. Một chạm: dọn bản đồ (tuyến cũ chỉ ẩn) → lấy GPS và theo dõi 3 giây để biết hướng đi → `POST /api/route-stops/explore` với `category`, `skipIntent: true` (không gọi AI), bán kính 1 km rồi 5 km nếu cần → so quãng đường VietMap (tối đa 6 lần gọi) → kiểm tra quay đầu → hộp thoại “Bạn có muốn đến đó ngay?”.
+Nút tròn ⚡ ở góc phải bản đồ (trên cụm điều khiển) mở danh sách nhu cầu (sắp hết xăng, cần đi vệ sinh, đói bụng…). Nút hiện khi không mở bảng nào, kể cả lúc đang dẫn đường. Đang đi A→B thì “Ghé rồi đi tiếp” tính tuyến vị trí hiện tại → điểm ghé → các điểm còn lại; điểm ghé không cần nằm trên tuyến cũ. Một chạm: dọn bản đồ (tuyến cũ chỉ ẩn) → lấy GPS và theo dõi 3 giây để biết hướng đi → `POST /api/route-stops/explore` với `category`, `skipIntent: true` (không gọi AI), bán kính 1 km rồi 5 km nếu cần → so quãng đường VietMap (tối đa 6 lần gọi) → kiểm tra quay đầu → hộp thoại “Bạn có muốn đến đó ngay?”.
 
 - **Gần nhất theo đường đi:** kiểm tra lần lượt theo đường thẳng, dừng khi đường thẳng của điểm kế tiếp đã dài hơn đường đi tốt nhất. Chưa so hết thì hộp thoại ghi rõ.
 - **Quay đầu:** hướng đầu tuyến lệch hướng đang đi từ 135° → “Bạn phải quay đầu” (VietMap không nhận hướng đi nên có thể không có chỉ dẫn quay đầu); chỉ dẫn quay đầu giữa tuyến → báo còn bao xa; không biết hướng → nói tuyến bắt đầu về hướng nào. iMap không biết chỗ nào được phép quay đầu, và quãng đường chưa tính đoạn đi tìm chỗ quay.

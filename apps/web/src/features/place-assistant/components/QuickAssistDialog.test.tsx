@@ -23,6 +23,7 @@ it('màn hình xác nhận chỉ có thông tin và hai lựa chọn; Escape là
           turnAround: { kind: 'now' },
           comparedCount: 3,
           comparisonComplete: true,
+          resumeName: null,
         }}
         onAccept={onAccept}
         onRetry={vi.fn()}

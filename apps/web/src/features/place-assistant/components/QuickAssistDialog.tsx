@@ -10,7 +10,7 @@ type Props = {
   needLabel: string;
   /** Nội dung theo trạng thái: đang tìm, đã thấy, hoặc lỗi. */
   view:
-    | { status: 'searching' }
+    | { status: 'searching'; message?: string }
     | {
         status: 'found';
         name: string;
@@ -20,6 +20,8 @@ type Props = {
         turnAround: TurnAround | null;
         comparedCount: number;
         comparisonComplete: boolean;
+        /** Điểm đến của chuyến đang đi; có thì ghé xong sẽ đi tiếp tới đó. */
+        resumeName: string | null;
       }
     | { status: 'error'; message: string };
   onAccept: () => void;
@@ -87,7 +89,7 @@ export function QuickAssistDialog({ icon, needLabel, view, onAccept, onRetry, on
         <div aria-live="assertive">
           {view.status === 'searching' ? (
             <h2 id="quick-assist-title" className="mt-4 text-xl font-bold">
-              {t('Đang kiểm tra các điểm và đường đi quanh bạn…')}
+              {t(view.message ?? 'Đang kiểm tra các điểm và đường đi quanh bạn…')}
             </h2>
           ) : view.status === 'error' ? (
             <h2 id="quick-assist-title" className="mt-4 text-lg font-bold">
@@ -110,6 +112,11 @@ export function QuickAssistDialog({ icon, needLabel, view, onAccept, onRetry, on
             </h2>
           )}
         </div>
+        {view.status === 'found' && view.resumeName && (
+          <p className="mt-3 rounded-xl bg-surface-muted p-2 text-sm font-semibold text-content">
+            {t('Ghé xong sẽ đi tiếp đến {name}.', { name: t(view.resumeName) })}
+          </p>
+        )}
         {view.status === 'found' && view.turnAround && (
           <div
             data-turn-around={view.turnAround.kind}
@@ -152,7 +159,11 @@ export function QuickAssistDialog({ icon, needLabel, view, onAccept, onRetry, on
           <>
             {actions(
               <Button onClick={onAccept} className={bigButton}>
-                {view.minutes === null ? t('Mở chỉ đường') : t('Đi ngay')}
+                {view.minutes === null
+                  ? t('Mở chỉ đường')
+                  : view.resumeName
+                    ? t('Ghé rồi đi tiếp')
+                    : t('Đi ngay')}
               </Button>,
               t('Không'),
             )}

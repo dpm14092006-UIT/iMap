@@ -25,7 +25,7 @@ import type { DraftStops, MapOverlays } from '../features/map/types';
 import { useSavedRoutes } from '../features/my-routes/hooks/useSavedRoutes';
 import { PushPermissionCard } from '../features/notifications/components/PushPermissionCard';
 import { QuickAssistDialog } from '../features/place-assistant/components/QuickAssistDialog';
-import { QuickNeedChips } from '../features/place-assistant/components/QuickNeedChips';
+import { QuickHelpButton } from '../features/place-assistant/components/QuickHelpButton';
 import type { QuickNeed } from '../features/place-assistant/domain/quickNeeds';
 import { placeFromStop } from '../features/place-assistant/domain/stopPlace';
 import { findPopularPlaceNear } from '../features/places/domain/nearbyPopularPlace';
@@ -350,9 +350,14 @@ export function App() {
   const canUseAssistant = !authLoading && isAuthenticated;
 
   // --- Hỗ trợ nhanh một chạm ---
+  // Đang dẫn A→B: các điểm chưa tới (B ở cuối) để ghé xong đi tiếp.
+  const resumeStops =
+    navigationRoute && isNavigating ? navigationRoute.stops.slice(Math.max(1, navigation.nextStopIndex)) : [];
   const quickAssist = useQuickAssist({
     accessToken: canUseAssistant ? accessToken : null,
-    vehicle: directions.vehicle,
+    vehicle: navigationRoute?.vehicle ?? directions.vehicle,
+    resumeStops,
+    notify: (message) => showToast(t(message)),
     locate,
     routeApi,
     onStartRoute: (plan) => {
@@ -379,7 +384,11 @@ export function App() {
   // Trong lúc tìm và hỏi, bản đồ được dọn sạch; tuyến cũ chỉ ẩn đi, bấm "Không" là hiện lại.
   const mapCleared = quickAssist.state !== null;
   const showQuickNeeds =
-    isNavigationIdle && activePanel === null && !panels.authOpen && !pickTarget && !timelineOpen;
+    (isNavigationIdle || isNavigating) &&
+    activePanel === null &&
+    !panels.authOpen &&
+    !pickTarget &&
+    !timelineOpen;
   const layerSwitcherProps = {
     layer,
     preference,
@@ -469,11 +478,6 @@ export function App() {
               <TrafficLegend onHide={() => setOverlays((current) => ({ ...current, traffic: false }))} />
             </div>
           )}
-          {showQuickNeeds && (
-            <div className="order-last w-full min-w-0">
-              <QuickNeedChips onSelect={selectQuickNeed} />
-            </div>
-          )}
         </>
       }
       bottomRight={
@@ -481,6 +485,7 @@ export function App() {
           <div className={isNavigationIdle ? 'hidden md:block' : ''}>
             <LayerSwitcher align="right" {...layerSwitcherProps} />
           </div>
+          {showQuickNeeds && <QuickHelpButton onSelect={selectQuickNeed} />}
           <MapControls
             showZoom={!isNavigationIdle}
             view3d={view3d}
@@ -730,10 +735,11 @@ export function App() {
                   turnAround: quickAssist.state.turnAround,
                   comparedCount: quickAssist.state.comparedCount,
                   comparisonComplete: quickAssist.state.comparisonComplete,
+                  resumeName: resumeStops.at(-1)?.name ?? null,
                 }
               : quickAssist.state
           }
-          onAccept={quickAssist.accept}
+          onAccept={() => void quickAssist.accept()}
           onRetry={quickAssist.retry}
           onDismiss={quickAssist.dismiss}
         />
