@@ -68,6 +68,8 @@ export const explorePlacesRequestSchema = z.object({
   context: z.array(z.string().trim().min(1).max(300)).max(4).default([]),
   mode: z.enum(['nearby', 'route']),
   category: stopCategorySchema.optional(),
+  /** Nút nhanh đã chọn sẵn loại địa điểm: bỏ qua bước hiểu câu chữ (không gọi AI). Cần kèm `category`. */
+  skipIntent: z.boolean().optional(),
   center: vietnamPointSchema.optional(),
   points: routeEndpointsSchema.optional(),
   vehicle: z.enum(['car', 'motorcycle']).default('motorcycle'),

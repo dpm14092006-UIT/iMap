@@ -1,0 +1,133 @@
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { formatDistanceMeters, formatDurationMinutes } from '../../../shared/format/units';
+import { useI18n } from '../../../shared/i18n/I18nProvider';
+import { Button } from '../../../shared/ui/Button';
+import { Icon, type IconName } from '../../../shared/ui/Icon';
+
+type Props = {
+  icon: IconName;
+  needLabel: string;
+  /** Nội dung theo trạng thái: đang tìm, đã thấy, hoặc lỗi. */
+  view:
+    | { status: 'searching' }
+    | { status: 'found'; name: string; meters: number; minutes: number | null; emergency: boolean }
+    | { status: 'error'; message: string };
+  onAccept: () => void;
+  onRetry: () => void;
+  onDismiss: () => void;
+};
+
+const bigButton = 'min-h-14 w-full rounded-2xl text-base font-bold';
+
+/** Thông báo lớn phủ màn hình: chỉ có thông tin và hai lựa chọn, đọc được trong một cái liếc. */
+export function QuickAssistDialog({ icon, needLabel, view, onAccept, onRetry, onDismiss }: Props) {
+  const { t, language } = useI18n();
+  const dialog = useRef<HTMLDivElement>(null);
+
+  // Giữ tiêu điểm trong hộp thoại, đóng xong trả về nút đã bấm.
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    dialog.current?.focus();
+    return () => previous?.focus?.();
+  }, []);
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      onDismiss();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const buttons = dialog.current?.querySelectorAll<HTMLElement>('button');
+    if (!buttons?.length) return;
+    const first = buttons[0]!;
+    const last = buttons[buttons.length - 1]!;
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  const actions = (primary: ReactNode, dismissLabel: string) => (
+    <div className="mt-6 grid gap-3">
+      {primary}
+      <Button variant="secondary" onClick={onDismiss} className={bigButton}>
+        {dismissLabel}
+      </Button>
+    </div>
+  );
+
+  return (
+    <div className="absolute inset-0 z-[60] grid place-items-center overflow-y-auto bg-slate-950/70 p-4 backdrop-blur-sm">
+      <div
+        ref={dialog}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="quick-assist-title"
+        tabIndex={-1}
+        onKeyDown={onKeyDown}
+        className="w-full max-w-sm rounded-3xl bg-surface p-6 text-center text-content shadow-2xl focus:outline-none"
+      >
+        <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-600 text-white">
+          <Icon name={icon} size={30} />
+        </div>
+        <p className="mt-3 text-sm font-semibold text-content-muted">{t(needLabel)}</p>
+        <div aria-live="assertive">
+          {view.status === 'searching' ? (
+            <h2 id="quick-assist-title" className="mt-4 text-xl font-bold">
+              {t('Đang tìm điểm gần bạn…')}
+            </h2>
+          ) : view.status === 'error' ? (
+            <h2 id="quick-assist-title" className="mt-4 text-lg font-bold">
+              {t(view.message)}
+            </h2>
+          ) : (
+            <h2 id="quick-assist-title">
+              <span className="mt-3 block text-5xl font-extrabold tracking-tight text-brand-700 dark:text-indigo-300">
+                {formatDistanceMeters(view.meters, language)}
+              </span>
+              <span className="mt-2 block text-sm font-medium text-content-muted">
+                {view.minutes === null
+                  ? t('đường thẳng, chưa tính được đường đi')
+                  : t('theo đường đi, khoảng {duration}', {
+                      duration: formatDurationMinutes(view.minutes, language),
+                    })}
+              </span>
+              <span className="mt-3 block text-xl font-bold">{t(view.name)}</span>
+              <span className="mt-4 block text-lg font-semibold">{t('Bạn có muốn đến đó ngay?')}</span>
+            </h2>
+          )}
+        </div>
+        {view.status === 'found' && view.emergency && (
+          <p className="mt-3 rounded-xl bg-amber-50 p-2 text-xs font-semibold text-amber-900 dark:bg-amber-400/10 dark:text-amber-100">
+            {t('Trường hợp khẩn cấp, hãy gọi 115.')}
+          </p>
+        )}
+        {view.status === 'found' ? (
+          <>
+            {actions(
+              <Button onClick={onAccept} className={bigButton}>
+                {view.minutes === null ? t('Mở chỉ đường') : t('Đi ngay')}
+              </Button>,
+              t('Không'),
+            )}
+            <p className="mt-3 text-[11px] leading-4 text-content-subtle">
+              {t('Dữ liệu OpenStreetMap, chưa xác minh giờ mở cửa.')}
+            </p>
+          </>
+        ) : view.status === 'error' ? (
+          actions(
+            <Button onClick={onRetry} className={bigButton}>
+              {t('Thử lại')}
+            </Button>,
+            t('Đóng'),
+          )
+        ) : (
+          actions(null, t('Hủy'))
+        )}
+      </div>
+    </div>
+  );
+}

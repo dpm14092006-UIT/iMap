@@ -17,7 +17,19 @@ export class ExplorePlacesUseCase {
   ) {}
   async execute(input: ExplorePlacesRequest): Promise<ExplorePlacesResponse> {
     const request = explorePlacesRequestSchema.parse(input);
-    const parsed = await this.parser.parse(request.query, request.context);
+    const parsed =
+      request.skipIntent && request.category
+        ? {
+            source: 'rules' as const,
+            warning: undefined,
+            intent: stopIntentSchema.parse({
+              category: request.category,
+              maxExtraDistanceMeters: null,
+              maxExtraDurationSeconds: null,
+              unsupportedRequirements: [],
+            }),
+          }
+        : await this.parser.parse(request.query, request.context);
     const intent = stopIntentSchema.parse(parsed.intent);
     const category = request.category ?? intent.category;
     const warnings = [...intent.unsupportedRequirements, ...(parsed.warning ? [parsed.warning] : [])];

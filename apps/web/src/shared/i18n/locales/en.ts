@@ -924,4 +924,25 @@ export const en: Record<string, string> = {
   'Không tìm được đường giữa hai điểm trong vùng dữ liệu.':
     'No path was found between the two points in the data area.',
   // Bản đồ nền (vApp, Vietmap, VNSDI) và ghi nguồn.
+  // Hỗ trợ nhanh một chạm.
+  'Hỗ trợ nhanh': 'Quick help',
+  'Sắp hết xăng': 'Low on fuel',
+  'Cần đi vệ sinh': 'Need a restroom',
+  'Đói bụng': "I'm hungry",
+  'Muốn uống nước': 'Need a drink',
+  'Cần rút tiền': 'Need cash',
+  'Cần mua thuốc': 'Need medicine',
+  'Cần đến bệnh viện': 'Need a hospital',
+  'Tìm chỗ đỗ xe': 'Find parking',
+  'Đăng nhập để dùng hỗ trợ nhanh.': 'Sign in to use quick help.',
+  'Đang tìm điểm gần bạn…': 'Finding a place near you…',
+  'đường thẳng, chưa tính được đường đi': 'in a straight line; no road route yet',
+  'theo đường đi, khoảng {duration}': 'by road, about {duration}',
+  'Bạn có muốn đến đó ngay?': 'Do you want to go there now?',
+  'Trường hợp khẩn cấp, hãy gọi 115.': 'In an emergency, call 115.',
+  'Mở chỉ đường': 'Open directions',
+  Không: 'No',
+  'Dữ liệu OpenStreetMap, chưa xác minh giờ mở cửa.': 'OpenStreetMap data; opening hours are not verified.',
+  'Không thấy điểm nào trong bán kính 5 km theo dữ liệu OpenStreetMap.':
+    'OpenStreetMap data shows nothing within 5 km.',
 };

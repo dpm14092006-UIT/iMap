@@ -24,6 +24,9 @@ import type { MapCamera, MapController } from '../features/map/services/MapContr
 import type { DraftStops, MapOverlays } from '../features/map/types';
 import { useSavedRoutes } from '../features/my-routes/hooks/useSavedRoutes';
 import { PushPermissionCard } from '../features/notifications/components/PushPermissionCard';
+import { QuickAssistDialog } from '../features/place-assistant/components/QuickAssistDialog';
+import { QuickNeedChips } from '../features/place-assistant/components/QuickNeedChips';
+import type { QuickNeed } from '../features/place-assistant/domain/quickNeeds';
 import { placeFromStop } from '../features/place-assistant/domain/stopPlace';
 import { findPopularPlaceNear } from '../features/places/domain/nearbyPopularPlace';
 import { RouteApiClient } from '../features/routing/api/RouteApiClient';
@@ -35,6 +38,7 @@ import { useTrafficReports } from '../features/traffic/hooks/useTrafficReports';
 import type { LatLng } from '../shared/geo/types';
 import { useI18n } from '../shared/i18n/I18nProvider';
 import { errorMessage } from '../shared/text/errorMessage';
+import { useQuickAssist } from './flows/assistant/useQuickAssist';
 import { usePoiExplorer } from './flows/explore/usePoiExplorer';
 import { useNavigationFollow } from './flows/guidance/useNavigationFollow';
 import { useNavigationRerouting } from './flows/guidance/useNavigationRerouting';
@@ -344,6 +348,31 @@ export function App() {
   };
 
   const canUseAssistant = !authLoading && isAuthenticated;
+
+  // --- Hỗ trợ nhanh một chạm ---
+  const quickAssist = useQuickAssist({
+    accessToken: canUseAssistant ? accessToken : null,
+    vehicle: directions.vehicle,
+    locate,
+    routeApi,
+    onStartRoute: (plan) => {
+      selection.clearPlace();
+      setActiveRoute(plan);
+      startNavigation(plan);
+    },
+    onOpenDirections: selection.openDirections,
+  });
+  const selectQuickNeed = (need: QuickNeed) => {
+    if (authLoading) return;
+    if (!isAuthenticated) {
+      panels.setAuthOpen(true);
+      showToast(t('Đăng nhập để dùng hỗ trợ nhanh.'));
+      return;
+    }
+    void quickAssist.start(need);
+  };
+  const showQuickNeeds =
+    isNavigationIdle && activePanel === null && !panels.authOpen && !pickTarget && !timelineOpen;
   const layerSwitcherProps = {
     layer,
     preference,
@@ -431,6 +460,11 @@ export function App() {
           {overlays.traffic && (
             <div className="md:order-2 md:mx-auto">
               <TrafficLegend onHide={() => setOverlays((current) => ({ ...current, traffic: false }))} />
+            </div>
+          )}
+          {showQuickNeeds && (
+            <div className="order-last w-full min-w-0">
+              <QuickNeedChips onSelect={selectQuickNeed} />
             </div>
           )}
         </>
@@ -669,6 +703,29 @@ export function App() {
           }}
           onDismiss={alerts.pushCard.dismiss}
           onSignIn={() => reporting.requireSignIn(t('Đăng nhập để nhận thông báo kẹt xe trên tuyến.'))}
+        />
+      )}
+
+      {quickAssist.state && (
+        <QuickAssistDialog
+          icon={quickAssist.state.need.icon}
+          needLabel={quickAssist.state.need.label}
+          view={
+            quickAssist.state.status === 'found'
+              ? {
+                  status: 'found',
+                  name: quickAssist.state.place.name,
+                  meters: quickAssist.state.plan
+                    ? quickAssist.state.plan.distanceKm * 1000
+                    : quickAssist.state.straightMeters,
+                  minutes: quickAssist.state.plan?.durationMin ?? null,
+                  emergency: quickAssist.state.need.category === 'hospital',
+                }
+              : quickAssist.state
+          }
+          onAccept={quickAssist.accept}
+          onRetry={quickAssist.retry}
+          onDismiss={quickAssist.dismiss}
         />
       )}
 
