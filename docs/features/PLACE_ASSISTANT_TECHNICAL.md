@@ -18,7 +18,7 @@ Chữ / chọn loại → bản nháp → người dùng bấm Tìm
 
 14 nhóm: trạm xăng, cà phê, nhà hàng, nhà thuốc, ATM, nhà vệ sinh, trường học, bệnh viện, bãi đỗ xe, công viên, thư viện, trạm xe buýt, ga tàu, trạm nghỉ. OSM dùng tag cố định và loại điểm private/no. Không tạo POI, đánh giá, giá hoặc giờ mở cửa bằng AI.
 
-AI chỉ đọc câu nhập và tối đa 4 câu ngữ cảnh, không nhận GPS/geometry. `STOP_AI_PROVIDER=off` mặc định dùng rules và ghi nhãn rõ. Gemini/Ollama là adapter tùy chọn, output schema giống nhau. Câu mới rõ loại ưu tiên hơn ngữ cảnh cũ. “Find the station” chưa có ngữ cảnh trả câu hỏi trạm xăng / trạm bus / ga tàu. “I need a break” hỏi cà phê / công viên / trạm nghỉ. Người dùng xóa ngữ cảnh được.
+AI chỉ đọc câu nhập và tối đa 4 câu ngữ cảnh, không nhận GPS/geometry. `STOP_AI_PROVIDER=off` mặc định dùng rules và ghi nhãn rõ. Gemini là adapter tùy chọn. Câu mới rõ loại ưu tiên hơn ngữ cảnh cũ. “Find the station” chưa có ngữ cảnh trả câu hỏi trạm xăng / trạm bus / ga tàu. “I need a break” hỏi cà phê / công viên / trạm nghỉ. Người dùng xóa ngữ cảnh được.
 
 Quanh vị trí: chọn điểm trên map hoặc dùng tâm bản đồ, bán kính mặc định 2 km, tối đa 5 km; trả tối đa 8 POI. Khoảng cách ghi rõ đường thẳng, chưa có ETA. Tìm quanh vị trí không cần key VietMap; bấm chỉ đường thì cần.
 

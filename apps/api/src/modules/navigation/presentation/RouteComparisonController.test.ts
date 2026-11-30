@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import type { Server } from 'node:http';
 import type { RouteComparisonSnapshot, RoutePathResult } from '@routetwin/shared';
+import { generateText } from 'ai';
+import type * as Ai from 'ai';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp } from '../../../createApp.js';
 import { createContainer } from '../../../compositionRoot.js';
@@ -14,9 +16,15 @@ import { SignedRouteComparison } from '../infrastructure/comparison/SignedRouteC
 import { RouteComparisonController } from './RouteComparisonController.js';
 import { RouteController } from './RouteController.js';
 
+vi.mock('ai', async (importOriginal) => ({
+  ...(await importOriginal<typeof Ai>()),
+  generateText: vi.fn(),
+}));
+
 let server: Server | undefined;
 afterEach(async () => {
   vi.restoreAllMocks();
+  vi.mocked(generateText).mockReset();
   if (server) await new Promise<void>((resolve) => server!.close(() => resolve()));
   server = undefined;
 });
@@ -47,15 +55,7 @@ const fewerTurns: RoutePathResult = {
 
 it('uses verified VietMap facts and sends only the preference to AI after auth and quota', async () => {
   const modelResponse = { goal: 'fewest-turns', maxExtraMinutes: 5 };
-  const calls: { messages: { role: string; content: string }[] }[] = [];
-  const originalFetch = globalThis.fetch;
-  const upstream = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, options) => {
-    if (String(url) === 'http://model.test/api/chat') {
-      calls.push(JSON.parse(String(options?.body)));
-      return Response.json({ message: { content: JSON.stringify(modelResponse) } });
-    }
-    return originalFetch(url, options);
-  });
+  vi.mocked(generateText).mockResolvedValue({ output: modelResponse } as never);
   const getUser = vi.fn().mockResolvedValue({ data: { user: { id: 'member' } }, error: null });
   const rpc = vi.fn().mockResolvedValue({ error: null });
   vi.spyOn(SupabaseClientFactory.prototype, 'create').mockReturnValue({
@@ -65,8 +65,7 @@ it('uses verified VietMap facts and sends only the preference to AI after auth a
 
   const container = createContainer();
   const model = new GenerativeRoutePreferenceProvider({
-    provider: 'ollama',
-    baseUrl: 'http://model.test',
+    apiKey: 'test-key',
     model: 'demo',
   });
   const compareRoutes = new CompareRoutesUseCase(
@@ -121,7 +120,7 @@ it('uses verified VietMap facts and sends only the preference to AI after auth a
     data: { recommendedId: 'B', source: 'rules' },
   });
   expect(getUser).not.toHaveBeenCalled();
-  expect(calls).toHaveLength(0);
+  expect(generateText).not.toHaveBeenCalled();
 
   const result = await (
     await post('/compare', { ...request, routes: [{ id: 'A', durationSeconds: 1 }] }, true)
@@ -141,17 +140,14 @@ it('uses verified VietMap facts and sends only the preference to AI after auth a
   expect(rpc).toHaveBeenCalledExactlyOnceWith('consume_user_feature_quota', {
     p_feature: 'route_explanation',
   });
-  expect(calls).toHaveLength(1);
-  expect(calls[0]?.messages.at(-1)?.content).toBe(JSON.stringify({ request: text }));
+  expect(generateText).toHaveBeenCalledTimes(1);
+  expect(vi.mocked(generateText).mock.calls[0]![0].prompt).toBe(JSON.stringify({ request: text }));
 
   await post('/compare', request, true);
-  expect(calls).toHaveLength(1);
+  expect(generateText).toHaveBeenCalledTimes(1);
 
   const restricted = { ...request, preference: { kind: 'text', text: 'Ít rẽ hơn, đi thêm tối đa 2 phút' } };
-  upstream.mockImplementation(async (url, options) => {
-    if (String(url) === 'http://model.test/api/chat') return new Response(null, { status: 429 });
-    return originalFetch(url, options);
-  });
+  vi.mocked(generateText).mockRejectedValue(new Error('429'));
   expect(await (await post('/compare', restricted, true)).json()).toMatchObject({
     data: { source: 'rules', status: 'no-match', recommendedId: null },
   });

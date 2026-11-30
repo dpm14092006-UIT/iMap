@@ -2,7 +2,7 @@
 
 Ngày nghiên cứu: 09/11/2026.
 
-**Trạng thái triển khai đợt 1:** Bảng Chỉ đường dùng tập phương án của VietMap và snapshot có chữ ký từ `/api/routes/calculate`. `/api/routes/compare` đọc ưu tiên, tính chênh lệch và xếp hạng trên snapshot. Gemini hoặc Ollama đọc câu tự do khi API được cấu hình và người dùng đăng nhập. Phần diễn giải hiển thị từ dữ kiện có cấu trúc. Xem [API contracts](../architecture/API_CONTRACTS.md#so-sánh-và-giải-thích-tuyến) để cấu hình và chạy thử. Phần hiện trạng bên dưới ghi nhận phiên bản lúc lập kế hoạch.
+**Trạng thái triển khai đợt 1:** Bảng Chỉ đường dùng tập phương án của VietMap và snapshot có chữ ký từ `/api/routes/calculate`. `/api/routes/compare` đọc ưu tiên, tính chênh lệch và xếp hạng trên snapshot. Gemini đọc câu tự do khi API được cấu hình và người dùng đăng nhập. Phần diễn giải hiển thị từ dữ kiện có cấu trúc. Xem [API contracts](../architecture/API_CONTRACTS.md#so-sánh-và-giải-thích-tuyến) để cấu hình và chạy thử. Phần hiện trạng bên dưới ghi nhận phiên bản lúc lập kế hoạch.
 
 ## Đề xuất
 
@@ -85,17 +85,11 @@ Nếu A và B bằng nhau theo các tiêu chí có dữ liệu, hiển thị “
 
 ## Phương án miễn phí
 
-**Demo local:** mô hình văn bản chạy qua Ollama. Không cần vision hoặc GPU thuê theo giờ; khả năng chạy và độ trễ phải đo trên máy thực tế. Ollama local hỗ trợ output theo JSON schema.
-
-Nguồn: https://docs.ollama.com/capabilities/structured-outputs
-
 **Web trên Vercel:** có thể dùng model có free tier qua backend trong hạn mức tài khoản, với rate limit/cache và fallback. Cần xác minh model được cấp quota trong AI Studio, không chốt model bằng tên đoán hoặc cam kết số lượt cố định. Gemini free tier có điều khoản dữ liệu và giới hạn ứng dụng có khả năng được người dưới 18 tuổi truy cập; cần xem xét trước khi dùng cho bản đồ công khai.
 
 Nguồn: https://ai.google.dev/gemini-api/docs/pricing
 Nguồn: https://ai.google.dev/gemini-api/docs/rate-limits
 Nguồn: https://ai.google.dev/gemini-api/terms
-
-Server trên Vercel không thể gọi Ollama ở `localhost` của laptop. Chạy local cần backend local hoặc một inference endpoint có thể truy cập và xác thực; chưa triển khai endpoint đó trong nghiên cứu này.
 
 Miễn phí phần AI không đồng nghĩa VietMap không tính phí. Cần kiểm tra key, gói dịch vụ và hạn mức tài khoản VietMap riêng.
 

@@ -102,15 +102,8 @@ export function createContainer() {
   const signingKey = env.ROUTE_COMPARISON_SECRET ?? env.VIETMAP_API_KEY;
   const comparisonModel = env.ROUTE_EXPLANATION_MODEL;
   let preferenceProvider: GenerativeRoutePreferenceProvider | undefined;
-  if (comparisonModel && env.ROUTE_EXPLANATION_PROVIDER === 'ollama') {
+  if (comparisonModel && env.ROUTE_EXPLANATION_PROVIDER === 'gemini' && env.GEMINI_API_KEY) {
     preferenceProvider = new GenerativeRoutePreferenceProvider({
-      provider: 'ollama',
-      model: comparisonModel,
-      baseUrl: env.OLLAMA_BASE_URL,
-    });
-  } else if (comparisonModel && env.ROUTE_EXPLANATION_PROVIDER === 'gemini' && env.GEMINI_API_KEY) {
-    preferenceProvider = new GenerativeRoutePreferenceProvider({
-      provider: 'gemini',
       model: comparisonModel,
       apiKey: env.GEMINI_API_KEY,
     });
@@ -129,13 +122,11 @@ export function createContainer() {
     provider: env.STOP_AI_PROVIDER,
     model: env.STOP_AI_MODEL,
     apiKey: env.GEMINI_API_KEY,
-    ollamaUrl: env.OLLAMA_BASE_URL,
   });
   const findRouteStops = new FindRouteStopsUseCase(routeProvider, stopPlaces, stopParser);
   const explorePlaces = new ExplorePlacesUseCase(stopParser, stopPlaces, findRouteStops);
   const stopAiConfigured = Boolean(
-    env.STOP_AI_MODEL &&
-    (env.STOP_AI_PROVIDER === 'ollama' || (env.STOP_AI_PROVIDER === 'gemini' && env.GEMINI_API_KEY)),
+    env.STOP_AI_MODEL && env.STOP_AI_PROVIDER === 'gemini' && env.GEMINI_API_KEY,
   );
   const routeStopsController = new RouteStopsController(findRouteStops, explorePlaces, stopAiConfigured);
 

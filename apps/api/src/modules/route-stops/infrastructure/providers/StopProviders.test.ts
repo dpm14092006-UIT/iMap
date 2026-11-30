@@ -1,8 +1,17 @@
+import { generateText } from 'ai';
+import type * as Ai from 'ai';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OverpassStopPlaceProvider } from './OverpassStopPlaceProvider.js';
 import { AiStopIntentParser } from './AiStopIntentParser.js';
+vi.mock('ai', async (importOriginal) => ({
+  ...(await importOriginal<typeof Ai>()),
+  generateText: vi.fn(),
+}));
 const bounds = { south: 10.7, west: 106.7, north: 10.8, east: 106.8 };
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.mocked(generateText).mockReset();
+});
 describe('Overpass adapter', () => {
   it('maps nodes/way centers, removes private entries, keeps source and unknown opening hours', async () => {
     const fetcher = vi.fn().mockResolvedValue(
@@ -46,62 +55,44 @@ describe('Overpass adapter', () => {
   });
 });
 describe('AI intent adapter', () => {
+  const configured = { provider: 'gemini' as const, model: 'test-model', apiKey: 'test-key' };
   it('does not make an AI request when not configured and identifies the rules source', async () => {
-    const fetcher = vi.fn();
-    vi.stubGlobal('fetch', fetcher);
-    expect(
-      await new AiStopIntentParser({ provider: 'gemini', ollamaUrl: 'http://localhost:11434' }).parse(
-        'Tìm ATM',
-      ),
-    ).toMatchObject({ source: 'rules', intent: { category: 'atm' } });
-    expect(fetcher).not.toHaveBeenCalled();
+    expect(await new AiStopIntentParser({ provider: 'gemini' }).parse('Tìm ATM')).toMatchObject({
+      source: 'rules',
+      intent: { category: 'atm' },
+    });
+    expect(generateText).not.toHaveBeenCalled();
   });
-  it('validates structured Ollama output and sends only the query', async () => {
-    const fetcher = vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          message: {
-            content: JSON.stringify({
-              category: 'fuel',
-              maxExtraDistanceMeters: 1000,
-              maxExtraDurationSeconds: null,
-              unsupportedRequirements: [],
-            }),
-          },
-        }),
-      ),
-    );
-    vi.stubGlobal('fetch', fetcher);
+  it('validates structured Gemini output and sends only the query', async () => {
+    vi.mocked(generateText).mockResolvedValue({
+      output: {
+        category: 'fuel',
+        maxExtraDistanceMeters: 1000,
+        maxExtraDurationSeconds: null,
+        unsupportedRequirements: [],
+      },
+    } as never);
     expect(
-      await new AiStopIntentParser({
-        provider: 'ollama',
-        model: 'test-installed-model',
-        ollamaUrl: 'http://localhost:11434',
-      }).parse('Cần đổ nhiên liệu, vòng thêm tối đa một cây số'),
+      await new AiStopIntentParser(configured).parse('Cần đổ nhiên liệu, vòng thêm tối đa một cây số'),
     ).toMatchObject({ source: 'ai', intent: { category: 'fuel', maxExtraDistanceMeters: 1000 } });
-    const body = JSON.parse(fetcher.mock.calls[0]![1].body);
-    expect(JSON.parse(body.messages[1].content)).toEqual({
+    const request = vi.mocked(generateText).mock.calls[0]![0];
+    expect(JSON.parse(request.prompt as string)).toEqual({
       previousRequests: [],
       request: 'Cần đổ nhiên liệu, vòng thêm tối đa một cây số',
     });
-    expect(body).not.toHaveProperty('points');
-    expect(body.format.type).toBe('object');
+    expect(request.maxRetries).toBe(0);
   });
   it('falls back on invalid output or quota without paid retry', async () => {
-    for (const response of [
-      new Response('{"message":{"content":"not JSON"}}'),
-      new Response('', { status: 429 }),
+    for (const arrange of [
+      () => vi.mocked(generateText).mockResolvedValue({ output: { category: 'not-a-category' } } as never),
+      () => vi.mocked(generateText).mockRejectedValue(new Error('429')),
     ]) {
-      const fetcher = vi.fn().mockResolvedValue(response);
-      vi.stubGlobal('fetch', fetcher);
-      const result = await new AiStopIntentParser({
-        provider: 'ollama',
-        model: 'test-installed-model',
-        ollamaUrl: 'http://localhost:11434',
-      }).parse('Tìm trạm xăng');
+      vi.mocked(generateText).mockReset();
+      arrange();
+      const result = await new AiStopIntentParser(configured).parse('Tìm trạm xăng');
       expect(result.source).toBe('rules');
       expect(result.source === 'rules' ? result.warning : '').toContain('hết lượt');
-      expect(fetcher).toHaveBeenCalledTimes(1);
+      expect(generateText).toHaveBeenCalledTimes(1);
     }
   });
 });

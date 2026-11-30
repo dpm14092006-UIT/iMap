@@ -25,7 +25,7 @@ Import repo GitHub, chọn nhánh `main` cho bản tích hợp. Tạo project v�
 | `STOP_AI_PROVIDER` | `off` mặc định; hoặc `gemini` nếu muốn model hiểu intent |
 | `STOP_AI_MODEL`, `GEMINI_API_KEY` | Chỉ cần khi dùng Gemini; chọn model có free quota trong tài khoản, không bật billing nếu yêu cầu miễn phí |
 
-Ollama local chỉ dùng phát triển. `localhost:11434` trên Vercel không trỏ về máy cá nhân; deploy có AI phải chọn provider truy cập được qua Internet. Chưa có Gemini key/model thì trả rules minh bạch, không tự gọi model khác.
+Chưa có Gemini key/model thì trả rules minh bạch, không tự gọi model khác.
 
 ## 2. Âm thanh đầu ra
 

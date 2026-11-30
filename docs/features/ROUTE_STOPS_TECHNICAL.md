@@ -102,16 +102,6 @@ OVERPASS_API_URL=https://overpass-api.de/api/interpreter
 
 `off` vẫn cho phép tìm điểm bằng từ khóa, nhưng UI ghi “Bộ lọc từ khóa”.
 
-Để chạy model trên máy:
-
-```dotenv
-STOP_AI_PROVIDER=ollama
-STOP_AI_MODEL=...
-OLLAMA_BASE_URL=http://localhost:11434
-```
-
-`STOP_AI_MODEL` phải là model đã có trong `ollama list`. Không tự cài hoặc tải model lớn trong tác vụ triển khai này. Ollama timeout 15 giây; output JSON schema được kiểm tra bằng Zod trước khi dùng.
-
 Để dùng Gemini:
 
 ```dotenv
@@ -120,9 +110,9 @@ STOP_AI_MODEL=...
 GEMINI_API_KEY=...
 ```
 
-Chọn tên model có quota phù hợp trên chính tài khoản. Dùng `ai@7` + `@ai-sdk/google@4`, `generateText` + `Output.object`, timeout 10 giây, không retry AI và không tự chuyển nhà cung cấp trả phí. Nếu tài khoản/key đã bật billing thì nhà cung cấp vẫn có thể tính phí theo tài khoản; code không thể biến một model trả phí thành miễn phí. Muốn tránh phí API AI thì dùng Ollama local hoặc giữ provider off. Phí/hạn mức VietMap độc lập.
+Chọn tên model có quota phù hợp trên chính tài khoản. Dùng `ai@7` + `@ai-sdk/google@4`, `generateText` + `Output.object`, timeout 10 giây, không retry AI và không tự chuyển nhà cung cấp trả phí. Nếu tài khoản/key đã bật billing thì nhà cung cấp vẫn có thể tính phí theo tài khoản; code không thể biến một model trả phí thành miễn phí. Muốn tránh phí API AI thì giữ provider off. Phí/hạn mức VietMap độc lập.
 
-Vercel không gọi được Ollama ở localhost laptop. Muốn chạy cloud cần API AI phù hợp hoặc inference endpoint có thể truy cập và xác thực. Rate limit và cache hiện nằm trong một process, chưa phải cơ chế chia sẻ cho nhiều instance. Không coi cấu hình demo là bảo vệ quota production hoàn chỉnh.
+Rate limit và cache hiện nằm trong một process, chưa phải cơ chế chia sẻ cho nhiều instance. Không coi cấu hình demo là bảo vệ quota production hoàn chỉnh.
 
 Máy chủ Overpass công khai là tài nguyên dùng chung, có thể chậm/chặn request. Có thể đổi `OVERPASS_API_URL` từ cấu hình server, không nhận URL từ client. Chưa có retry qua hàng loạt instance. Chạy production đông người cần nguồn POI/instance phù hợp.
 
@@ -141,7 +131,7 @@ Bộ kiểm thử tuyến gốc đã đạt trước khi mở rộng. Kết qu�
 - Unit tests cho phép chiếu điểm vào polyline, đoạn trùng, đơn vị và thứ tự `[lng,lat]`.
 - Parser tests tiếng Việt/Anh: dấu phẩy thập phân, km/miles/phút, số bằng chữ tiếng Anh, câu mơ hồ/phủ định, không nhầm thời gian ngồi tại quán với thời gian đi thêm.
 - Use-case tests với provider fixtures: POI gần tuyến nhưng đường vòng dài bị loại; lọc trước khi làm tròn; giới hạn 0; giới hạn bốn ứng viên; xếp hạng; lỗi một phần; lỗi quota; tuyến quá dài.
-- Adapter tests: OSM node/center/nguồn/private, cache/in-flight dedup, Overpass timeout remark, Ollama JSON, fallback khi output lỗi/hết quota, không gọi model khi chưa bật.
+- Adapter tests: OSM node/center/nguồn/private, cache/in-flight dedup, Overpass timeout remark, Gemini JSON (giả lập), fallback khi output lỗi/hết quota, không gọi model khi chưa bật.
 - HTTP integration tests: API envelope + geometry, request không hợp lệ, rate limit/Retry-After.
 - Browser trên một server fixture tách biệt: tính tuyến → gõ/tìm điểm → xem delta → chọn điểm → bỏ điểm trở lại tuyến gốc. Fixture có nhãn “KIỂM THỬ — dữ liệu mô phỏng”; không được dùng để khẳng định route thật hay chất lượng model.
 
@@ -154,5 +144,4 @@ Lúc triển khai, máy thiếu `VIETMAP_API_KEY` và cấu hình model; chưa k
 - Public instances: https://wiki.openstreetmap.org/wiki/Overpass_API
 - AI SDK version-matched docs: `node_modules/ai/docs/03-ai-sdk-core/10-generating-structured-data.mdx`
 - Google provider version-matched docs: `node_modules/@ai-sdk/google/docs/15-google.mdx`
-- Ollama structured outputs: https://docs.ollama.com/capabilities/structured-outputs
 - Gemini pricing/terms: https://ai.google.dev/gemini-api/docs/pricing ; https://ai.google.dev/gemini-api/terms

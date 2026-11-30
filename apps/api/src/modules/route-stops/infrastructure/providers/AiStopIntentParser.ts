@@ -18,10 +18,9 @@ export class AiStopIntentParser implements StopIntentParser {
   private readonly fallback = new KeywordStopIntentParser();
   constructor(
     private readonly options: {
-      provider: 'off' | 'gemini' | 'ollama';
+      provider: 'off' | 'gemini';
       model?: string;
       apiKey?: string;
-      ollamaUrl: string;
     },
   ) {}
   async parse(query: string, context: string[] = []) {
@@ -37,54 +36,6 @@ export class AiStopIntentParser implements StopIntentParser {
     }
     const prompt = JSON.stringify({ previousRequests: context.slice(-4), request: query });
     try {
-      if (this.options.provider === 'ollama') {
-        const response = await fetch(new URL('/api/chat', this.options.ollamaUrl), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(15000),
-          body: JSON.stringify({
-            model: this.options.model,
-            stream: false,
-            format: {
-              type: 'object',
-              properties: {
-                category: { type: 'string', enum: [...stopCategories, 'unknown'] },
-                maxExtraDistanceMeters: { type: ['integer', 'null'], minimum: 0, maximum: 10000 },
-                maxExtraDurationSeconds: { type: ['integer', 'null'], minimum: 0, maximum: 3600 },
-                nearbyRadiusMeters: { type: ['integer', 'null'], minimum: 100, maximum: 5000 },
-                clarificationQuestion: { type: ['string', 'null'] },
-                suggestedCategories: {
-                  type: 'array',
-                  items: { type: 'string', enum: [...stopCategories] },
-                  maxItems: 4,
-                },
-                unsupportedRequirements: { type: 'array', items: { type: 'string' }, maxItems: 5 },
-              },
-              required: [
-                'category',
-                'maxExtraDistanceMeters',
-                'maxExtraDurationSeconds',
-                'nearbyRadiusMeters',
-                'clarificationQuestion',
-                'suggestedCategories',
-                'unsupportedRequirements',
-              ],
-              additionalProperties: false,
-            },
-            messages: [
-              { role: 'system', content: system },
-              { role: 'user', content: prompt },
-            ],
-            options: { temperature: 0, num_predict: 300 },
-          }),
-        });
-        if (!response.ok) throw new Error('Ollama unavailable');
-        const result = (await response.json()) as { message?: { content?: string } };
-        return {
-          intent: stopIntentSchema.parse(JSON.parse(result.message?.content ?? '')),
-          source: 'ai' as const,
-        };
-      }
       const google = createGoogle({ apiKey: this.options.apiKey });
       const { output } = await generateText({
         model: google(this.options.model),

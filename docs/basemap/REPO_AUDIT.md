@@ -35,7 +35,7 @@ Monorepo `RouteTwin_OOP_Starter`: `apps/web` (React 19 + Vite + Tailwind), `apps
 | GPS | `navigator.geolocation` | `features/guidance/services/BrowserGpsSource.ts` | — |
 | Giao thông, báo cáo cộng đồng | Supabase (bảng + Realtime) | `SupabaseTrafficReportRepository.ts`, `features/traffic` | — |
 | Web Push | `web-push` (VAPID) qua Supabase | `WebPushTrafficAlertNotifier.ts` | — |
-| AI | Gemini/Ollama (tùy chọn, mặc định tắt) | `GenerativeRoutePreferenceProvider.ts`, `AiStopIntentParser` | — |
+| AI | Gemini (tùy chọn, mặc định tắt) | `GenerativeRoutePreferenceProvider.ts`, `AiStopIntentParser` | — |
 
 ## Phân loại OSM
 
