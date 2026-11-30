@@ -5,6 +5,7 @@ import { assistantApi } from '../../../features/place-assistant/api/assistantApi
 import { quickNeeds } from '../../../features/place-assistant/domain/quickNeeds';
 import { RouteApiClient } from '../../../features/routing/api/RouteApiClient';
 import { deferred, routePlan } from '../../../testing/fixtures';
+import type { Place } from '../../../features/places/types';
 import { useQuickAssist } from './useQuickAssist';
 
 afterEach(() => {
@@ -37,6 +38,7 @@ const found = (places: { place: typeof place; distanceMeters: number }[]) => ({
 function setup({
   accessToken = 'token' as string | null,
   locate = async () => ({ point: { lat: 10, lng: 106 } }),
+  resumeStops = [] as Place[],
 } = {}) {
   const routeApi = new RouteApiClient();
   const createPlan = vi
@@ -47,6 +49,7 @@ function setup({
     .mockResolvedValue(found([{ place, distanceMeters: 640 }]));
   const onStartRoute = vi.fn();
   const onOpenDirections = vi.fn();
+  const notify = vi.fn();
   const hook = renderHook(() =>
     useQuickAssist({
       readMotion: async () => [],
@@ -56,9 +59,11 @@ function setup({
       routeApi,
       onStartRoute,
       onOpenDirections,
+      resumeStops,
+      notify,
     }),
   );
-  return { hook, createPlan, explore, onStartRoute, onOpenDirections };
+  return { hook, createPlan, explore, onStartRoute, onOpenDirections, notify };
 }
 
 describe('useQuickAssist', () => {
@@ -74,7 +79,7 @@ describe('useQuickAssist', () => {
     expect(createPlan).toHaveBeenCalledTimes(1);
     expect(hook.result.current.state).toMatchObject({ status: 'found', place: { name: 'Trạm A' } });
     expect(onStartRoute).not.toHaveBeenCalled();
-    act(() => hook.result.current.accept());
+    await act(() => hook.result.current.accept());
     expect(onStartRoute).toHaveBeenCalledWith(expect.objectContaining({ id: 'quick' }));
     expect(hook.result.current.state).toBeNull();
   });
@@ -107,7 +112,7 @@ describe('useQuickAssist', () => {
     createPlan.mockResolvedValue({ error: 'lỗi' });
     await act(() => hook.result.current.start(fuel));
     expect(hook.result.current.state).toMatchObject({ status: 'found', plan: null, straightMeters: 640 });
-    act(() => hook.result.current.accept());
+    await act(() => hook.result.current.accept());
     expect(onStartRoute).not.toHaveBeenCalled();
     expect(onOpenDirections).toHaveBeenCalledWith(expect.objectContaining({ id: 'osm-node-1' }));
   });
@@ -167,5 +172,105 @@ describe('useQuickAssist', () => {
       comparisonComplete: true,
     });
     expect(explore).toHaveBeenCalledTimes(1);
+  });
+
+  describe('đang đi A→B', () => {
+    const destination: Place = {
+      id: 'b',
+      name: 'Điểm B',
+      address: '',
+      category: '',
+      lat: 10.05,
+      lng: 106.05,
+      source: 'map',
+    };
+
+    it('ghé điểm gần nhất (kể cả ngoài tuyến) rồi đi tiếp đến B, không bỏ mất B', async () => {
+      const { hook, createPlan, onStartRoute } = setup({ resumeStops: [destination] });
+      await act(() => hook.result.current.start(fuel));
+      createPlan.mockResolvedValue({ ...routePlan('detour'), distanceKm: 6 });
+      await act(() => hook.result.current.accept());
+      expect(createPlan.mock.calls.at(-1)![0].map((stop) => stop.id)).toEqual([
+        expect.stringMatching(/^gps-/),
+        'osm-node-1',
+        'b',
+      ]);
+      expect(onStartRoute).toHaveBeenCalledWith(expect.objectContaining({ id: 'detour' }));
+    });
+
+    it('không tính được đoạn đi tiếp thì vẫn dẫn đến điểm ghé và báo rõ', async () => {
+      const { hook, createPlan, onStartRoute, notify } = setup({ resumeStops: [destination] });
+      await act(() => hook.result.current.start(fuel));
+      createPlan.mockResolvedValue({ error: 'lỗi' });
+      await act(() => hook.result.current.accept());
+      expect(onStartRoute).toHaveBeenCalledWith(expect.objectContaining({ id: 'quick' }));
+      expect(notify).toHaveBeenCalledTimes(1);
+    });
+
+    it('bấm Không trong lúc tính đoạn đi tiếp thì không đổi tuyến', async () => {
+      const { hook, createPlan, onStartRoute } = setup({ resumeStops: [destination] });
+      await act(() => hook.result.current.start(fuel));
+      const pending = deferred<Awaited<ReturnType<typeof createPlan>>>();
+      createPlan.mockReturnValue(pending.promise);
+      let accepting!: Promise<void>;
+      act(() => {
+        accepting = hook.result.current.accept();
+      });
+      expect(hook.result.current.state).toMatchObject({ status: 'searching' });
+      act(() => hook.result.current.dismiss());
+      await act(async () => {
+        pending.resolve(routePlan('detour'));
+        await accepting;
+      });
+      expect(onStartRoute).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ô gõ dùng Gemini', () => {
+    it('gửi câu gõ cho AI đúng một lần, các lượt sau dùng loại AI đã hiểu', async () => {
+      const { hook, explore } = setup();
+      explore
+        .mockResolvedValueOnce({ ...found([]), source: 'ai', category: 'pharmacy' })
+        .mockResolvedValue(found([{ place, distanceMeters: 640 }]));
+      await act(() => hook.result.current.start('đau đầu quá'));
+      expect(explore.mock.calls[0]![0]).toMatchObject({ query: 'đau đầu quá', radiusMeters: 1000 });
+      expect(explore.mock.calls[0]![0]).not.toHaveProperty('skipIntent');
+      expect(explore.mock.calls[0]![0]).not.toHaveProperty('category');
+      expect(explore.mock.calls[1]![0]).toMatchObject({
+        category: 'pharmacy',
+        skipIntent: true,
+        radiusMeters: 5000,
+      });
+      expect(hook.result.current.state).toMatchObject({
+        status: 'found',
+        need: { category: 'pharmacy', query: 'đau đầu quá', understoodBy: 'ai' },
+      });
+    });
+
+    it('AI chưa chắc thì hỏi lại; chọn một loại là tìm bằng loại đó', async () => {
+      const { hook, explore } = setup();
+      explore.mockResolvedValueOnce({
+        status: 'clarify',
+        source: 'ai',
+        question: 'Bạn cần nghỉ ở đâu?',
+        suggestions: ['cafe', 'park'],
+        warnings: [],
+      });
+      await act(() => hook.result.current.start('mệt quá'));
+      expect(hook.result.current.state).toMatchObject({ status: 'clarify', suggestions: ['cafe', 'park'] });
+      explore.mockResolvedValue(found([{ place, distanceMeters: 640 }]));
+      await act(async () => {
+        hook.result.current.pick('cafe');
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(explore.mock.calls.at(-1)![0]).toMatchObject({ category: 'cafe', skipIntent: true });
+    });
+
+    it('bỏ qua câu quá ngắn', async () => {
+      const { hook, explore } = setup();
+      await act(() => hook.result.current.start(' a '));
+      expect(explore).not.toHaveBeenCalled();
+      expect(hook.result.current.state).toBeNull();
+    });
   });
 });

@@ -977,4 +977,18 @@ export const en: Record<string, string> = {
   'Gửi không đối chiếu': 'Send without checking',
   'Ảnh chưa đủ căn cứ để AI ước lượng mức độ.': 'The photo is not enough for AI to estimate severity.',
   'AI ước lượng mức độ: {level}. Bạn là người quyết định.': 'AI estimate: {level}. You decide.',
+  'Ghé xong sẽ đi tiếp đến {name}.': 'After this stop, you continue to {name}.',
+  'Ghé rồi đi tiếp': 'Stop, then continue',
+  'Đang tính tuyến ghé rồi đi tiếp…': 'Planning the stop and the rest of your trip…',
+  'Chưa tính được tuyến đi tiếp sau khi ghé; đang dẫn đến điểm ghé trước.':
+    'Could not plan the rest of the trip; guiding you to the stop first.',
+  'Bạn cần gì?': 'What do you need?',
+  'Hoặc gõ nhu cầu khác': 'Or type another need',
+  'Hoặc gõ: đau đầu, mệt muốn nghỉ…': 'Or type: headache, need a break…',
+  'Hỏi AI': 'Ask AI',
+  'Câu gõ được gửi đến Google Gemini để hiểu nhu cầu; vị trí của bạn không gửi kèm.':
+    'Your text is sent to Google Gemini to understand the need; your location is not sent with it.',
+  'AI đang hiểu nhu cầu và tìm quanh bạn…': 'AI is reading your request and searching nearby…',
+  'AI hiểu là {label}': 'AI understood: {label}',
+  'bộ lọc từ khóa hiểu là {label}': 'keyword filter understood: {label}',
 };
