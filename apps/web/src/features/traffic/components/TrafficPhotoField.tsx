@@ -1,6 +1,6 @@
 import { useI18n } from '../../../shared/i18n/I18nProvider';
 import { Icon } from '../../../shared/ui/Icon';
-import { confidenceLabels } from '../domain/trafficPresentation';
+import { confidenceLabels, severityOptions } from '../domain/trafficPresentation';
 import type { useTrafficReportForm } from '../hooks/useTrafficReportForm';
 import { PhotoPicker } from './PhotoPicker';
 
@@ -160,7 +160,13 @@ export function TrafficPhotoField({ form }: Props) {
                 </p>
               )}
               <p className="mt-1 text-[11px] text-content-subtle">
-                {t('AI chỉ gợi ý loại sự cố và ghi chú. Mức độ do bạn tự chọn.')}
+                {imageAnalysis.severity === 'unknown'
+                  ? t('Ảnh chưa đủ căn cứ để AI ước lượng mức độ.')
+                  : t('AI ước lượng mức độ: {level}. Bạn là người quyết định.', {
+                      level: t(
+                        severityOptions.find((item) => item.id === imageAnalysis.severity)?.label ?? '',
+                      ),
+                    })}
               </p>
               <button
                 type="button"

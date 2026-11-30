@@ -65,3 +65,6 @@ Thiếu các biến này thì app vẫn cảnh báo khi đang mở (Realtime + b
 
 Đã kiểm tra bằng PostgreSQL cục bộ (mô phỏng `auth`): chạy hai lần, upsert, ràng buộc, giới hạn 100 và RLS giữa hai tài khoản. Chưa chạy trên Supabase thật.
 
+## Migration 0011: phiếu mức độ của cộng đồng
+
+`0011_community_severity_votes.sql` tạo lại `get_traffic_reports_bbox` (dựa trên bản ở `0007`), thêm ba cột đếm phiếu Nhẹ/Vừa/Nặng. Chạy toàn bộ file trong SQL Editor. Chưa chạy thì web giữ mức do từng người gửi chọn.

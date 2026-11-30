@@ -55,6 +55,7 @@ const analysis: TrafficImageAnalysisDto = {
   confidence: 'high',
   summary: 'Flooded road',
   evidence: ['Water'],
+  severity: 'unknown',
   canDetermineSpeed: false,
 };
 describe('traffic photo/report form', () => {
@@ -247,5 +248,41 @@ describe('link ảnh báo cáo (issue #19, mục 18)', () => {
     });
     await vi.waitFor(() => expect(view.result.current.photoUrls.ok).toBe('https://signed/reports/fine.jpg'));
     expect(view.result.current.photoUrls.bad).toBeUndefined();
+  });
+});
+
+describe('đối chiếu mức độ với ảnh', () => {
+  it('chọn Nặng mà AI thấy Vừa thì chưa gửi được cho tới khi quyết định', async () => {
+    vi.mocked(trafficApi.analyzeImage).mockResolvedValue({ ...analysis, severity: 'medium' });
+    const { result, props } = setup();
+    act(() => {
+      result.current.selectPhoto(photo());
+      result.current.setSeverity('high');
+    });
+    await act(() => result.current.analyzePhoto('incident'));
+    expect(result.current.severityConflict).toBe('medium');
+    await act(() => result.current.submit());
+    expect(props.onReport).not.toHaveBeenCalled();
+    act(() => result.current.keepMySeverity());
+    expect(result.current.severityConflict).toBeNull();
+    // Đổi sang mức khác mức đã giữ thì phải đối chiếu lại.
+    act(() => result.current.setSeverity('low'));
+    expect(result.current.severityConflict).toBe('medium');
+    act(() => result.current.setSeverity('medium'));
+    await act(() => result.current.submit());
+    expect(props.onReport).toHaveBeenCalledTimes(1);
+  });
+
+  it('có ảnh chưa đối chiếu thì hỏi trước, không tự gửi ảnh cho AI', async () => {
+    const { result, props } = setup();
+    await act(async () => {});
+    act(() => result.current.selectPhoto(photo()));
+    await act(() => result.current.submit());
+    expect(result.current.askPhotoCheck).toBe(true);
+    expect(trafficApi.analyzeImage).not.toHaveBeenCalled();
+    expect(props.onReport).not.toHaveBeenCalled();
+    await act(() => result.current.submit({ skipPhotoCheck: true }));
+    expect(props.onReport).toHaveBeenCalledTimes(1);
+    expect(trafficApi.analyzeImage).not.toHaveBeenCalled();
   });
 });

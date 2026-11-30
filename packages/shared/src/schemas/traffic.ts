@@ -19,6 +19,8 @@ export const trafficIncidentImageAnalysisSchema = z.object({
   summary: z.string().trim().min(1).max(220),
   evidence: z.array(z.string().trim().min(1).max(120)).max(4),
   confidence: imageAnalysisConfidenceSchema,
+  /** Mức độ AI ước lượng từ phần đường nhìn thấy trong ảnh; chỉ để đối chiếu với lựa chọn của người gửi. */
+  severity: z.enum(['low', 'medium', 'high', 'unknown']).default('unknown'),
   canDetermineSpeed: z.literal(false),
 });
 export const trafficSignImageAnalysisSchema = z.object({
@@ -92,6 +94,14 @@ export const trafficReportDtoSchema = z.object({
   communityReportCount: z.number().int().nonnegative().optional(),
   communityReporterCount: z.number().int().nonnegative().optional(),
   communityUpdatedAt: z.string().datetime().nullable().optional(),
+  /** Số người chọn từng mức quanh vị trí này, mỗi người một phiếu (migration 0011). */
+  communitySeverityVotes: z
+    .object({
+      low: z.number().int().nonnegative(),
+      medium: z.number().int().nonnegative(),
+      high: z.number().int().nonnegative(),
+    })
+    .optional(),
 });
 export type TrafficReportInput = z.infer<typeof trafficReportInputSchema>;
 export type TrafficReportBounds = z.infer<typeof trafficBoundsSchema>;

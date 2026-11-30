@@ -27,7 +27,12 @@ export function TrafficReportPanel(props: TrafficReportPanelProps & { onViewMap:
     actionMessage,
     actionError,
     submit,
+    severityConflict,
+    keepMySeverity,
+    askPhotoCheck,
+    checkPhoto,
   } = form;
+  const severityLabel = (id: string) => t(severityOptions.find((item) => item.id === id)?.label ?? '');
   return (
     <SheetPanel title={t('Tình hình giao thông')} icon="traffic" onClose={onClose}>
       <div className="mb-3 grid grid-cols-3 gap-1.5" aria-label={t('Tình hình giao thông')} role="group">
@@ -116,10 +121,68 @@ export function TrafficReportPanel(props: TrafficReportPanelProps & { onViewMap:
             />
           </label>
           <TrafficPhotoField form={form} />
+          {severityConflict && (
+            <div
+              role="alert"
+              className="mb-3 rounded-xl bg-amber-50 p-3 text-amber-900 dark:bg-amber-400/10 dark:text-amber-100"
+            >
+              <p className="text-[12px] font-bold">
+                {t('AI thấy ảnh ở mức {ai}, bạn đang chọn {mine}.', {
+                  ai: severityLabel(severityConflict),
+                  mine: severityLabel(severity),
+                })}
+              </p>
+              <p className="mt-1 text-[11px] leading-4">
+                {t('Ảnh tĩnh chỉ thấy một góc đường và không đo được tốc độ. Hãy chọn trước khi gửi.')}
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  onClick={() => setSeverity(severityConflict)}
+                  className="min-h-11 text-[11px]"
+                >
+                  {t('Đổi thành {level}', { level: severityLabel(severityConflict) })}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={keepMySeverity}
+                  className="min-h-11 text-[11px]"
+                >
+                  {t('Giữ mức {level}', { level: severityLabel(severity) })}
+                </Button>
+              </div>
+            </div>
+          )}
+          {askPhotoCheck && (
+            <div role="alert" className="mb-3 rounded-xl border border-line bg-surface-muted p-3">
+              <p className="text-[12px] font-bold text-content">
+                {t('Cho AI đối chiếu mức độ với ảnh trước khi gửi?')}
+              </p>
+              <p className="mt-1 text-[11px] leading-4 text-content-subtle">
+                {t(
+                  'Đồng ý thì ảnh được gửi đến Google Gemini. Xem xong kết quả, bạn bấm Gửi báo cáo lần nữa.',
+                )}
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Button type="button" onClick={checkPhoto} className="min-h-11 text-[11px]">
+                  {t('Cho AI đối chiếu')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => void submit({ skipPhotoCheck: true })}
+                  className="min-h-11 text-[11px]"
+                >
+                  {t('Gửi không đối chiếu')}
+                </Button>
+              </div>
+            </div>
+          )}
           {isAuthenticated ? (
             <Button
               type="button"
-              disabled={!selectedPoint || busy || Boolean(analysisTask)}
+              disabled={!selectedPoint || busy || Boolean(analysisTask) || Boolean(severityConflict)}
               onClick={() => void submit()}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-xs font-bold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-slate-700 dark:disabled:text-slate-400"
             >

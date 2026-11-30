@@ -22,6 +22,9 @@ type DbTrafficReport = {
   community_report_count?: number;
   community_reporter_count?: number;
   community_updated_at?: string | null;
+  community_low_votes?: number;
+  community_medium_votes?: number;
+  community_high_votes?: number;
 };
 
 export class SupabaseTrafficReportRepository implements TrafficReportRepository {
@@ -100,6 +103,16 @@ export class SupabaseTrafficReportRepository implements TrafficReportRepository 
       // Mỗi báo cáo luôn có ít nhất một người gửi (RPC tạo báo cáo không trả user_id).
       communityReporterCount: Math.max(1, Number(row.community_reporter_count ?? 1)),
       communityUpdatedAt: row.community_updated_at === undefined ? row.created_at : row.community_updated_at,
+      // Thiếu cột khi database chưa chạy migration 0011.
+      ...(row.community_low_votes === undefined
+        ? {}
+        : {
+            communitySeverityVotes: {
+              low: Number(row.community_low_votes),
+              medium: Number(row.community_medium_votes ?? 0),
+              high: Number(row.community_high_votes ?? 0),
+            },
+          }),
     };
   }
 

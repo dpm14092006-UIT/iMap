@@ -36,6 +36,9 @@ export function useTrafficReportForm({
   const [imageAnalysis, setImageAnalysis] = useState<TrafficImageAnalysisDto | null>(null);
   const [analysisTask, setAnalysisTask] = useState<TrafficImageAnalysisTask | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Người gửi đã xem cảnh báo lệch mức và vẫn giữ đúng mức này. */
+  const [keptSeverity, setKeptSeverity] = useState<IncidentSeverity | null>(null);
+  const [askPhotoCheck, setAskPhotoCheck] = useState(false);
   const [busyReportId, setBusyReportId] = useState('');
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -44,8 +47,11 @@ export function useTrafficReportForm({
     analysisRef.current?.abort();
     setAnalysisTask(null);
     setImageAnalysis(null);
+    setAskPhotoCheck(false);
     return () => analysisRef.current?.abort();
   }, [photo, accessToken]);
+  // Kết quả phân tích mới thì lựa chọn "giữ mức của tôi" trước đó không còn giá trị.
+  useEffect(() => setKeptSeverity(null), [imageAnalysis]);
   useEffect(() => setVehicleScope(defaultVehicle), [defaultVehicle]);
 
   useEffect(() => {
@@ -169,8 +175,22 @@ export function useTrafficReportForm({
     setActionMessage('Đã điền loại sự cố và ghi chú. Mức độ vẫn theo lựa chọn thủ công của bạn.');
   };
 
-  const submit = async () => {
-    if (!selectedPoint || !isAuthenticated) return;
+  const aiSeverity =
+    imageAnalysis?.task === 'incident' && imageAnalysis.trafficRelated && imageAnalysis.severity !== 'unknown'
+      ? imageAnalysis.severity
+      : null;
+  /** Mức AI thấy trong ảnh khác mức đang chọn và người gửi chưa quyết định. */
+  const severityConflict =
+    aiSeverity && aiSeverity !== severity && keptSeverity !== severity ? aiSeverity : null;
+
+  const submit = async ({ skipPhotoCheck = false } = {}) => {
+    if (!selectedPoint || !isAuthenticated || severityConflict) return;
+    // Có ảnh mà chưa đối chiếu: hỏi trước, vì ảnh chỉ được gửi cho AI khi người dùng đồng ý.
+    if (!skipPhotoCheck && photo && aiStatus === 'ready' && imageAnalysis?.task !== 'incident') {
+      setAskPhotoCheck(true);
+      return;
+    }
+    setAskPhotoCheck(false);
     setBusy(true);
     setActionError(null);
     setActionMessage(null);
@@ -230,5 +250,12 @@ export function useTrafficReportForm({
     applyIncidentSuggestion,
     submit,
     verify,
+    severityConflict,
+    keepMySeverity: () => setKeptSeverity(severity),
+    askPhotoCheck,
+    checkPhoto: () => {
+      setAskPhotoCheck(false);
+      void analyzePhoto('incident');
+    },
   };
 }

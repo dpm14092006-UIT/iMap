@@ -588,8 +588,6 @@ export const en: Record<string, string> = {
   'Quan sát: {details}': 'Observations: {details}',
   'Ảnh chưa đủ căn cứ để xác định sự cố giao thông.':
     'The image does not provide enough evidence to identify a traffic incident.',
-  'AI chỉ gợi ý loại sự cố và ghi chú. Mức độ do bạn tự chọn.':
-    'AI only suggests the incident type and note. You choose the severity.',
   'Dùng gợi ý để điền form': 'Use suggestion to fill the form',
   'Chưa nhận diện được biển báo rõ ràng': 'Could not clearly identify a traffic sign',
   'Chữ/số nhìn thấy: {text}': 'Visible text/numbers: {text}',
@@ -962,4 +960,21 @@ export const en: Record<string, string> = {
   'Tây Nam': 'southwest',
   Tây: 'west',
   'Tây Bắc': 'northwest',
+  'Mức cộng đồng: {level} · {voters} người ({low} Nhẹ, {medium} Vừa, {high} Nặng)':
+    'Community level: {level} · {voters} people ({low} light, {medium} moderate, {high} severe)',
+  'Mức: {level} · người gửi tự chọn, chưa đủ người để đối chiếu':
+    'Level: {level} · chosen by the reporter, not yet corroborated',
+  'AI thấy ảnh ở mức {ai}, bạn đang chọn {mine}.': 'AI reads the photo as {ai}; you chose {mine}.',
+  'Ảnh tĩnh chỉ thấy một góc đường và không đo được tốc độ. Hãy chọn trước khi gửi.':
+    'A still photo shows only part of the road and cannot measure speed. Choose before sending.',
+  'Đổi thành {level}': 'Change to {level}',
+  'Giữ mức {level}': 'Keep {level}',
+  'Cho AI đối chiếu mức độ với ảnh trước khi gửi?':
+    'Let AI check the severity against your photo before sending?',
+  'Đồng ý thì ảnh được gửi đến Google Gemini. Xem xong kết quả, bạn bấm Gửi báo cáo lần nữa.':
+    'If you agree, the photo is sent to Google Gemini. Review the result, then tap Send report again.',
+  'Cho AI đối chiếu': 'Check with AI',
+  'Gửi không đối chiếu': 'Send without checking',
+  'Ảnh chưa đủ căn cứ để AI ước lượng mức độ.': 'The photo is not enough for AI to estimate severity.',
+  'AI ước lượng mức độ: {level}. Bạn là người quyết định.': 'AI estimate: {level}. You decide.',
 };

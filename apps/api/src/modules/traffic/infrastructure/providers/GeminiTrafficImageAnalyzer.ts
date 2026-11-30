@@ -20,6 +20,7 @@ const apiIncidentResponseSchema = z
     summary: z.string().trim().min(1).max(220),
     evidence: z.array(z.string().trim().min(1).max(120)).max(4),
     confidence: z.enum(['low', 'medium', 'high']),
+    severity: z.enum(['low', 'medium', 'high', 'unknown']),
   })
   .strict();
 
@@ -41,8 +42,9 @@ const incidentJsonSchema = {
     summary: { type: 'string' },
     evidence: { type: 'array', items: { type: 'string' } },
     confidence: { type: 'string', enum: ['low', 'medium', 'high'] },
+    severity: { type: 'string', enum: ['low', 'medium', 'high', 'unknown'] },
   },
-  required: ['trafficRelated', 'incidentType', 'summary', 'evidence', 'confidence'],
+  required: ['trafficRelated', 'incidentType', 'summary', 'evidence', 'confidence', 'severity'],
   additionalProperties: false,
 };
 
@@ -67,7 +69,10 @@ const prompts: Record<TrafficImageAnalysisTask, string> = {
     'Bạn hỗ trợ người dùng lập báo cáo giao thông cộng đồng tại Việt Nam từ một ảnh hiện trường.',
     'Chỉ mô tả điều nhìn thấy trực tiếp; không suy đoán tốc độ, nguyên nhân, vị trí, danh tính, thương tích hay tình hình hiện tại từ ảnh tĩnh.',
     'Nếu ảnh không rõ hoặc không cho biết đây là sự cố giao thông, hãy đặt trafficRelated=false, incidentType="unknown", confidence="low" và nêu ngắn gọn sự không chắc chắn.',
-    'Chọn incidentType trong traffic_jam, accident, construction, flood, road_closure, obstacle, unknown. Không đánh giá mức độ nghiêm trọng hoặc mức kẹt xe.',
+    'Chọn incidentType trong traffic_jam, accident, construction, flood, road_closure, obstacle, unknown.',
+    'severity là mức độ chỉ dựa trên phần đường nhìn thấy. Với kẹt xe: low = xe đông nhưng còn khoảng trống rõ giữa các xe; medium = xe xếp hàng dày, vẫn còn làn hoặc khe để nhích qua; high = xe sát nhau kín mọi làn cùng chiều hoặc chặn cả giao lộ. Với sự cố khác: low = lề đường hoặc ít cản trở; medium = chiếm một phần đường, vẫn qua được; high = chặn gần hết hoặc toàn bộ đường.',
+    'Nếu góc chụp quá hẹp, ảnh mờ, hoặc không đủ căn cứ thì severity="unknown". Khi phân vân giữa hai mức, chọn mức thấp hơn.',
+    'evidence phải nêu chi tiết nhìn thấy giải thích cho severity.',
     'Viết summary ngắn bằng tiếng Việt để người dùng có thể sửa trước khi gửi. evidence tối đa 4 chi tiết nhìn thấy. Không nhận diện khuôn mặt hoặc biển số xe.',
   ].join(' '),
   traffic_sign: [
@@ -203,6 +208,9 @@ export class GeminiTrafficImageAnalyzer implements TrafficImageAnalyzer {
       return trafficIncidentImageAnalysisSchema.parse({
         task: 'incident',
         ...result.data,
+        // Ảnh không liên quan hoặc AI không chắc thì không đưa ra mức nào để đối chiếu.
+        severity:
+          result.data.trafficRelated && result.data.confidence !== 'low' ? result.data.severity : 'unknown',
         canDetermineSpeed: false,
       });
     }
