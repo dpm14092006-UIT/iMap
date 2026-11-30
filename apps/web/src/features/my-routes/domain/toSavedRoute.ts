@@ -19,8 +19,10 @@ export function toSavedRoute(plan: RoutePlan, options: SaveRouteOptions = {}): S
     kind === 'multi'
       ? `Hành trình ${Math.max(0, plan.stops.length - 1)} điểm · ${first.name}`
       : `${first.name} → ${last.name}`;
+  const savedAt = Date.now();
   return {
-    id: `${plan.id}-${Date.now()}`,
+    id: `${plan.id}-${savedAt}`,
+    savedAt,
     kind,
     title,
     origin: first,

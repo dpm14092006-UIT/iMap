@@ -58,3 +58,10 @@ Muốn API gửi Web Push thì đặt trong `apps/api/.env`:
 - `WEB_PUSH_SUBJECT`: dạng `mailto:` hoặc `https://`.
 
 Thiếu các biến này thì app vẫn cảnh báo khi đang mở (Realtime + banner + âm thanh), chỉ không có thông báo đẩy lúc tắt màn hình. Trên iPhone, Web Push chỉ hoạt động khi web đã được "Thêm vào Màn hình chính" (iOS 16.4+).
+
+## Migration 0010: đồng bộ tuyến đã lưu theo tài khoản
+
+`0010_saved_routes_sync.sql` thêm cột đồng bộ vào `saved_routes`, khóa duy nhất `(user_id, route_key)` và giới hạn 100 tuyến mỗi tài khoản. Cần chạy **trước khi** triển khai web mới. Nếu chưa chạy, web giữ tuyến trên máy, báo "Chưa đồng bộ được" và gửi lại sau.
+
+Đã kiểm tra bằng PostgreSQL cục bộ (mô phỏng `auth`): chạy hai lần, upsert, ràng buộc, giới hạn 100 và RLS giữa hai tài khoản. Chưa chạy trên Supabase thật.
+

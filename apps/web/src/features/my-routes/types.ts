@@ -18,8 +18,13 @@ export type SavedRoute = {
    * Giờ không lưu nữa vì khi mở lại luôn tính lại tuyến; khi đọc chỉ lấy `objective` rồi bỏ đi.
    */
   plan?: RoutePlan;
+  /** Thời điểm lưu (ms), dùng để xếp thứ tự giữa các thiết bị. */
+  savedAt?: number;
   originId: string;
   originName: string;
   destinationId: string;
   destinationName: string;
 };
+
+/** `local`: chưa đăng nhập, chỉ lưu trên trình duyệt; còn lại là trạng thái đồng bộ với tài khoản. */
+export type SavedRouteSyncStatus = 'local' | 'syncing' | 'synced' | 'error' | 'limit';

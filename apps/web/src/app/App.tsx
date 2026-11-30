@@ -86,7 +86,7 @@ export function App() {
   const getMapCenter = useCallback(() => mapController.current?.getCenter() ?? VIETNAM_CENTER, []);
   const { toast, showToast } = useToast();
   const { location: currentLocation, locate } = useCurrentLocation();
-  const { user, accessToken, loading: authLoading } = useAuth();
+  const { user, accessToken, loading: authLoading, configured: authConfigured } = useAuth();
   const isAuthenticated = Boolean(user && !user.is_anonymous && accessToken);
   const { layer, preference, setLayer, isDark } = useMapAppearance();
   const { view3d, setView3d } = useMapView3d();
@@ -94,7 +94,7 @@ export function App() {
   // 4D: thanh dòng thời gian (phát lại hành trình, ánh sáng theo giờ).
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [lightTime, setLightTime] = useState<number | null>(null);
-  const savedRoutes = useSavedRoutes();
+  const savedRoutes = useSavedRoutes({ userId: user && !user.is_anonymous ? user.id : null });
   const { updateAvailable, reloadForUpdate } = useAppUpdate();
 
   const panels = usePanelState();
@@ -138,6 +138,12 @@ export function App() {
     setActiveRoute(plan);
     if (navigationRoute) updateNavigationRoute(plan);
   };
+
+  // Mở danh sách tuyến đã lưu thì lấy thay đổi mới nhất từ các thiết bị khác.
+  const refreshSavedRoutes = savedRoutes.refresh;
+  useEffect(() => {
+    if (activePanel === 'saved') refreshSavedRoutes();
+  }, [activePanel, refreshSavedRoutes]);
 
   // --- Giao thông: báo cáo từ API + Realtime; bản đồ nhận qua hợp đồng TrafficMapLayer ---
   const realtime = useRealtimeRouteReports(navigationRoute ?? activeRoute);
@@ -610,6 +616,9 @@ export function App() {
         <Suspense fallback={<PanelFallback label={t('Đang mở tuyến đã lưu…')} />}>
           <SavedRoutesPanel
             routes={savedRoutes.routes}
+            syncStatus={savedRoutes.syncStatus}
+            onRetry={savedRoutes.refresh}
+            onSignIn={authConfigured ? () => panels.setAuthOpen(true) : undefined}
             onClose={closePanel}
             onDelete={savedRouteActions.remove}
             onOpen={(route) => void savedRouteActions.open(route)}

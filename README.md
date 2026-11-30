@@ -19,7 +19,7 @@ Khảo sát Google Routes API và Waze cho thấy hai hướng giải quyết l�
 | Bản đồ và tìm địa điểm | Xem bản đồ đường phố hoặc vệ tinh, tìm theo tên, đường và địa chỉ. Chọn điểm trên bản đồ, định vị và tìm địa điểm quanh đây hoặc dọc tuyến. |
 | Chỉ đường và so sánh | Chọn điểm đi, điểm đến, ô tô hoặc xe máy. Xem tuyến và chỉ dẫn rẽ từ VietMap, đối chiếu thời gian, quãng đường và số lần rẽ khi có dữ liệu. Có thể sao chép liên kết tuyến. |
 | Tối ưu nhiều điểm | Giữ điểm xuất phát, tự sắp xếp tối đa 15 điểm ghé theo thời gian hoặc quãng đường. Chọn đi một chiều hoặc quay lại điểm xuất phát. |
-| Dẫn đường và lưu tuyến | Bắt đầu chuyến để xem tiến độ GPS và nghe chỉ dẫn. Khi có sự cố trên tuyến, xem cảnh báo và phương án đi vòng nếu tìm được. Lưu và mở lại hành trình trên trình duyệt đang dùng. |
+| Dẫn đường và lưu tuyến | Bắt đầu chuyến để xem tiến độ GPS và nghe chỉ dẫn. Khi có sự cố trên tuyến, xem cảnh báo và phương án đi vòng nếu tìm được. Lưu và mở lại hành trình; khi đăng nhập, tuyến đã lưu đồng bộ giữa các thiết bị. |
 | Trợ lý địa điểm | Thành viên chọn danh mục hoặc nhập nhu cầu bằng chữ để tìm quanh vị trí hay dọc tuyến và chọn điểm ghé. |
 | Giao thông cộng đồng | Xem sự cố trên bản đồ. Thành viên có thể báo sự cố, đính kèm ảnh và xác nhận đường đã thông hay sự cố vẫn còn. |
 | Tài khoản và Web Push | Thành viên đăng nhập để dùng các tính năng cá nhân và lịch sử điểm đi, điểm đến. Web Push cảnh báo trên tuyến đang theo dõi khi người dùng cấp quyền và trình duyệt hỗ trợ. |
@@ -49,6 +49,7 @@ flowchart LR
 | --- | --- |
 | Báo cáo và xác nhận | `traffic_reports` lưu vị trí PostGIS, loại, mức độ, phương tiện, trạng thái và thời hạn. `report_updates` liên kết báo cáo với xác nhận của thành viên. |
 | Ảnh báo cáo | Bucket riêng tư `traffic-images`. Báo cáo giữ đường dẫn tệp, truy cập ảnh qua liên kết có thời hạn theo quyền. |
+| Tuyến đã lưu | `saved_routes` lưu điểm dừng và tùy chọn theo tài khoản; khách chỉ lưu trên trình duyệt. |
 | Lịch sử tìm tuyến | `recent_places` lưu điểm đi và điểm đến theo tài khoản. |
 | Cảnh báo đẩy | `push_subscriptions` lưu đăng ký trình duyệt. `route_watches` liên kết đăng ký với tuyến và thời hạn theo dõi. |
 | Tài khoản và hạn mức | Supabase Auth quản lý tài khoản. PostgreSQL áp dụng quyền theo người dùng và theo dõi hạn mức trợ lý ở `user_feature_usage_by_minute`. |

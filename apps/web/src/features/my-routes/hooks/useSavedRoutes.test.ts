@@ -11,7 +11,7 @@ afterEach(cleanup);
 describe('saved routes batched interactions', () => {
   it('does not duplicate a storage write during StrictMode render replay', () => {
     const repository = { load: () => [], save: vi.fn((_routes: SavedRoute[]) => true) };
-    const { result } = renderHook(() => useSavedRoutes(repository), { wrapper: StrictMode });
+    const { result } = renderHook(() => useSavedRoutes({ repository }), { wrapper: StrictMode });
     act(() => {
       result.current.save(routePlan());
     });
@@ -20,7 +20,7 @@ describe('saved routes batched interactions', () => {
   });
   it('preserves two distinct saves before React commits a render', () => {
     const repository = { load: () => [], save: vi.fn((_routes: SavedRoute[]) => true) };
-    const { result } = renderHook(() => useSavedRoutes(repository));
+    const { result } = renderHook(() => useSavedRoutes({ repository }));
     const first = routePlan('first');
     const second = { ...routePlan('second'), vehicle: 'motorcycle' as const };
     act(() => {
@@ -32,7 +32,7 @@ describe('saved routes batched interactions', () => {
   });
 
   it('save then remove in the same turn does not restore the previous snapshot', () => {
-    const { result } = renderHook(() => useSavedRoutes({ load: () => [], save: () => true }));
+    const { result } = renderHook(() => useSavedRoutes({ repository: { load: () => [], save: () => true } }));
     act(() => {
       result.current.save(routePlan('first'));
       result.current.remove('unrelated');
@@ -41,7 +41,9 @@ describe('saved routes batched interactions', () => {
   });
 
   it('reports storage failure while keeping the unsaved route available in the current session', () => {
-    const { result } = renderHook(() => useSavedRoutes({ load: () => [], save: () => false }));
+    const { result } = renderHook(() =>
+      useSavedRoutes({ repository: { load: () => [], save: () => false } }),
+    );
     let saved: boolean | undefined;
     act(() => {
       saved = result.current.save(routePlan());

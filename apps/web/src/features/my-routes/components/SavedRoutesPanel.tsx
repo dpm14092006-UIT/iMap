@@ -1,23 +1,58 @@
 import { SheetPanel } from '../../../shared/ui/SheetPanel';
 import { Icon } from '../../../shared/ui/Icon';
-import type { SavedRoute } from '../types';
+import type { SavedRoute, SavedRouteSyncStatus } from '../types';
 import { useI18n } from '../../../shared/i18n/I18nProvider';
+
+const SYNC_MESSAGES: Record<SavedRouteSyncStatus, string> = {
+  local: 'Chỉ lưu trên trình duyệt này',
+  syncing: 'Đang đồng bộ với tài khoản…',
+  synced: 'Đã đồng bộ với tài khoản của bạn',
+  error: 'Chưa đồng bộ được. Thay đổi được giữ lại để gửi sau.',
+  limit: 'Tài khoản đã đủ 100 tuyến. Xóa bớt để đồng bộ tuyến mới.',
+};
+
+const linkClass =
+  'mt-1 flex min-h-8 items-center text-left text-[11px] font-bold text-brand-700 underline dark:text-indigo-300';
 
 type SavedRoutesPanelProps = {
   routes: SavedRoute[];
+  syncStatus: SavedRouteSyncStatus;
+  onRetry: () => void;
+  /** Chỉ truyền khi là khách và máy chủ có cấu hình đăng nhập. */
+  onSignIn?: () => void;
   onClose: () => void;
   onOpen: (route: SavedRoute) => void;
   onDelete: (id: string) => void;
 };
 
-export function SavedRoutesPanel({ routes, onClose, onOpen, onDelete }: SavedRoutesPanelProps) {
+export function SavedRoutesPanel({
+  routes,
+  syncStatus,
+  onRetry,
+  onSignIn,
+  onClose,
+  onOpen,
+  onDelete,
+}: SavedRoutesPanelProps) {
   const { language, t } = useI18n();
   return (
     <SheetPanel eyebrow={t('CÁ NHÂN')} title={t('Tuyến đường đã lưu')} icon="bookmark" onClose={onClose}>
       <div className="mb-4 flex items-center justify-between rounded-xl bg-brand-50/80 dark:bg-indigo-400/10 px-3 py-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-[12px] font-bold text-content">{t('Hành trình của bạn')}</p>
-          <p className="mt-1 text-[11px] text-content-subtle">{t('Được lưu an toàn trên trình duyệt này')}</p>
+          <p role="status" className="mt-1 text-[11px] text-content-subtle">
+            {t(SYNC_MESSAGES[syncStatus])}
+          </p>
+          {(syncStatus === 'error' || syncStatus === 'limit') && (
+            <button type="button" onClick={onRetry} className={linkClass}>
+              {t('Thử đồng bộ lại')}
+            </button>
+          )}
+          {syncStatus === 'local' && onSignIn && (
+            <button type="button" onClick={onSignIn} className={linkClass}>
+              {t('Đăng nhập để đồng bộ giữa các thiết bị')}
+            </button>
+          )}
         </div>
         <span className="grid h-9 w-9 place-items-center rounded-xl bg-surface text-brand-600 dark:text-indigo-300 shadow-sm">
           <Icon name="route" size={17} />
@@ -81,7 +116,7 @@ export function SavedRoutesPanel({ routes, onClose, onOpen, onDelete }: SavedRou
         </ul>
       )}
       <p className="mt-4 border-t border-line/60 pt-3 text-[11px] leading-4 text-content-subtle">
-        {t('Tuyến được lưu trên trình duyệt này. Khi mở lại, ứng dụng sẽ tính tuyến mới qua VietMap.')}
+        {t('Khi mở lại, ứng dụng sẽ tính tuyến mới qua VietMap.')}
       </p>
     </SheetPanel>
   );

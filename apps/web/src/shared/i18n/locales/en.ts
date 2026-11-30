@@ -163,15 +163,24 @@ export const en: Record<string, string> = {
   'Tìm thấy qua dữ liệu OpenStreetMap': 'Found with OpenStreetMap data',
   'Tuyến đường đã lưu': 'Saved routes',
   'Hành trình của bạn': 'Your trips',
-  'Được lưu an toàn trên trình duyệt này': 'Saved securely in this browser',
   'Chưa có tuyến đã lưu': 'No saved routes yet',
   'Tìm đường hoặc tối ưu hành trình nhiều điểm, sau đó nhấn “Lưu”.':
     'Find a route or optimize a multi-stop trip, then select “Save”.',
   'Tuyến đường': 'Route',
   'Xem tuyến': 'View route',
   'CÁ NHÂN': 'PERSONAL',
-  'Tuyến được lưu trên trình duyệt này. Khi mở lại, ứng dụng sẽ tính tuyến mới qua VietMap.':
-    'Routes are saved in this browser. When reopened, the app calculates a fresh route with VietMap.',
+  'Khi mở lại, ứng dụng sẽ tính tuyến mới qua VietMap.':
+    'When reopened, the app calculates a fresh route with VietMap.',
+  'Chỉ lưu trên trình duyệt này': 'Saved in this browser only',
+  'Đang đồng bộ với tài khoản…': 'Syncing with your account…',
+  'Đã đồng bộ với tài khoản của bạn': 'Synced with your account',
+  'Chưa đồng bộ được. Thay đổi được giữ lại để gửi sau.':
+    'Could not sync. Your changes are kept and will be sent later.',
+  'Tài khoản đã đủ 100 tuyến. Xóa bớt để đồng bộ tuyến mới.':
+    'Your account has 100 routes. Delete some to sync new ones.',
+  'Thử đồng bộ lại': 'Retry sync',
+  'Đăng nhập để đồng bộ giữa các thiết bị': 'Sign in to sync across devices',
+  'Đã lưu hành trình vào tài khoản của bạn': 'Trip saved to your account',
   'ĐANG MỞ': 'OPENING',
   'Đang mở trang đăng nhập…': 'Opening sign-in…',
   'Mỗi hành trình, một kết nối.': 'Every journey brings us together.',

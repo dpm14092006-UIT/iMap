@@ -29,7 +29,11 @@ export function useSavedRouteActions(options: Options) {
     // save() trả về false khi trình duyệt chặn hoặc hết bộ nhớ: báo thật, không báo "đã lưu".
     showToast(
       savedRoutes.save(plan, saveOptions)
-        ? t('Đã lưu hành trình trên thiết bị này')
+        ? t(
+            savedRoutes.syncStatus === 'local'
+              ? 'Đã lưu hành trình trên thiết bị này'
+              : 'Đã lưu hành trình vào tài khoản của bạn',
+          )
         : t('Không lưu được: bộ nhớ trình duyệt đầy hoặc bị chặn. Hành trình sẽ mất khi tải lại trang.'),
     );
   };
