@@ -44,6 +44,34 @@ function setup() {
   return { parser, places, routes, usecase: new ExplorePlacesUseCase(parser, places, find) };
 }
 describe('needs-based location assistant', () => {
+  it('quick buttons with a chosen category never call the intent parser (no AI quota)', async () => {
+    const { parser, usecase } = setup();
+    const parse = vi.spyOn(parser, 'parse');
+    const result = await usecase.execute({
+      query: 'Sắp hết xăng',
+      mode: 'nearby',
+      vehicle: 'motorcycle',
+      context: [],
+      category: 'school',
+      skipIntent: true,
+      center: { lat: 10.7, lng: 106.7 },
+    });
+    expect(result).toMatchObject({ status: 'results', category: 'school', source: 'rules' });
+    expect(parse).not.toHaveBeenCalled();
+  });
+  it('still reads the text when skipIntent comes without a category', async () => {
+    const { parser, usecase } = setup();
+    const parse = vi.spyOn(parser, 'parse');
+    await usecase.execute({
+      query: 'Tìm trường học',
+      mode: 'nearby',
+      vehicle: 'motorcycle',
+      context: [],
+      skipIntent: true,
+      center: { lat: 10.7, lng: 106.7 },
+    });
+    expect(parse).toHaveBeenCalledTimes(1);
+  });
   it('asks about ambiguous station without making any upstream request', async () => {
     const { places, routes, usecase } = setup();
     const result = await usecase.execute({

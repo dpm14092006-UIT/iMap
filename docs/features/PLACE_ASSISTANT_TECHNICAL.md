@@ -4,6 +4,17 @@ Ngày 09/11/2026. Dùng tab **Trợ lý địa điểm**. Gõ nhu cầu tiếng 
 
 Trợ lý yêu cầu tài khoản đã đăng nhập. API xác minh Bearer token với Supabase; khách vẫn dùng tìm địa chỉ và chỉ đường. Xem [phân quyền](../architecture/FEATURE_ACCESS.md).
 
+## Hỗ trợ nhanh một chạm
+
+Hàng nút theo nhu cầu (sắp hết xăng, cần đi vệ sinh, đói bụng…) ghim trên bản đồ khi không mở bảng nào và chưa dẫn đường. Một chạm: lấy GPS → `POST /api/route-stops/explore` với `category` và `skipIntent: true` (không gọi Gemini) → bán kính 1 km, không có thì 5 km → chọn điểm gần nhất theo đường thẳng → VietMap tính đường → hộp thoại “Bạn có muốn đến đó ngay?”.
+
+- **Đi ngay** thay tuyến đang xem và bắt đầu dẫn đường; **Không** đóng, không đổi gì. Kết quả quá 2 phút thì tìm lại.
+- VietMap lỗi: hiện khoảng cách đường thẳng (có ghi rõ) và nút **Mở chỉ đường**. Không có GPS: báo lỗi, không dùng tâm bản đồ thay thế.
+- Giữ quyền như trợ lý: cần đăng nhập, tính chung hạn mức 5 lượt/phút (mở rộng bán kính tốn thêm một lượt).
+- Giới hạn: “gần nhất” chọn theo đường thẳng, chưa chắc gần nhất theo đường đi; Overpass trả tối đa 120 phần tử nên khu rất dày có thể sót điểm gần hơn. Nút bệnh viện nhắc gọi 115.
+
+Danh sách nút ở `features/place-assistant/domain/quickNeeds.ts`; luồng điều phối ở `app/flows/assistant/useQuickAssist.ts`.
+
 ## Luồng và trách nhiệm
 
 ```text
