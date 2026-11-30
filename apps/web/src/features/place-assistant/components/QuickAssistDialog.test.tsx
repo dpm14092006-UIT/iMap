@@ -14,7 +14,16 @@ it('màn hình xác nhận chỉ có thông tin và hai lựa chọn; Escape là
       <QuickAssistDialog
         icon="fuel"
         needLabel="Sắp hết xăng"
-        view={{ status: 'found', name: 'Trạm A', meters: 850, minutes: 3, emergency: false }}
+        view={{
+          status: 'found',
+          name: 'Trạm A',
+          meters: 850,
+          minutes: 3,
+          emergency: false,
+          turnAround: { kind: 'now' },
+          comparedCount: 3,
+          comparisonComplete: true,
+        }}
         onAccept={onAccept}
         onRetry={vi.fn()}
         onDismiss={onDismiss}
@@ -23,6 +32,7 @@ it('màn hình xác nhận chỉ có thông tin và hai lựa chọn; Escape là
   );
   const dialog = screen.getByRole('alertdialog');
   expect(dialog.textContent).toContain('850 m');
+  expect(dialog.textContent).toContain('Bạn phải quay đầu');
   expect(dialog.textContent).toContain('Bạn có muốn đến đó ngay?');
   expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Đi ngay', 'Không']);
   fireEvent.click(screen.getByRole('button', { name: 'Đi ngay' }));

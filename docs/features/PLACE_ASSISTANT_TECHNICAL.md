@@ -6,12 +6,14 @@ Trợ lý yêu cầu tài khoản đã đăng nhập. API xác minh Bearer token
 
 ## Hỗ trợ nhanh một chạm
 
-Hàng nút theo nhu cầu (sắp hết xăng, cần đi vệ sinh, đói bụng…) ghim trên bản đồ khi không mở bảng nào và chưa dẫn đường. Một chạm: lấy GPS → `POST /api/route-stops/explore` với `category` và `skipIntent: true` (không gọi Gemini) → bán kính 1 km, không có thì 5 km → chọn điểm gần nhất theo đường thẳng → VietMap tính đường → hộp thoại “Bạn có muốn đến đó ngay?”.
+Hàng nút theo nhu cầu (sắp hết xăng, cần đi vệ sinh, đói bụng…) ghim trên bản đồ khi không mở bảng nào và chưa dẫn đường. Một chạm: dọn bản đồ (tuyến cũ chỉ ẩn) → lấy GPS và theo dõi 3 giây để biết hướng đi → `POST /api/route-stops/explore` với `category`, `skipIntent: true` (không gọi AI), bán kính 1 km rồi 5 km nếu cần → so quãng đường VietMap (tối đa 6 lần gọi) → kiểm tra quay đầu → hộp thoại “Bạn có muốn đến đó ngay?”.
 
+- **Gần nhất theo đường đi:** kiểm tra lần lượt theo đường thẳng, dừng khi đường thẳng của điểm kế tiếp đã dài hơn đường đi tốt nhất. Chưa so hết thì hộp thoại ghi rõ.
+- **Quay đầu:** hướng đầu tuyến lệch hướng đang đi từ 135° → “Bạn phải quay đầu” (VietMap không nhận hướng đi nên có thể không có chỉ dẫn quay đầu); chỉ dẫn quay đầu giữa tuyến → báo còn bao xa; không biết hướng → nói tuyến bắt đầu về hướng nào. iMap không biết chỗ nào được phép quay đầu, và quãng đường chưa tính đoạn đi tìm chỗ quay.
 - **Đi ngay** thay tuyến đang xem và bắt đầu dẫn đường; **Không** đóng, không đổi gì. Kết quả quá 2 phút thì tìm lại.
 - VietMap lỗi: hiện khoảng cách đường thẳng (có ghi rõ) và nút **Mở chỉ đường**. Không có GPS: báo lỗi, không dùng tâm bản đồ thay thế.
 - Giữ quyền như trợ lý: cần đăng nhập, tính chung hạn mức 5 lượt/phút (mở rộng bán kính tốn thêm một lượt).
-- Giới hạn: “gần nhất” chọn theo đường thẳng, chưa chắc gần nhất theo đường đi; Overpass trả tối đa 120 phần tử nên khu rất dày có thể sót điểm gần hơn. Nút bệnh viện nhắc gọi 115.
+- Giới hạn: API trả 8 điểm gần nhất theo đường thẳng và Overpass tối đa 400 phần tử, nên khu rất dày vẫn có thể sót. Mỗi lần bấm tốn tối đa 6 lượt VietMap. Nút bệnh viện nhắc gọi 115.
 
 Danh sách nút ở `features/place-assistant/domain/quickNeeds.ts`; luồng điều phối ở `app/flows/assistant/useQuickAssist.ts`.
 

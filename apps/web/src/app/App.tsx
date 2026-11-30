@@ -369,8 +369,15 @@ export function App() {
       showToast(t('Đăng nhập để dùng hỗ trợ nhanh.'));
       return;
     }
+    // Dọn mọi thứ đang chọn dở trên bản đồ trước khi tìm.
+    explorer.dismiss();
+    selection.clearPlace();
+    setSelectedMapPoint(null);
+    setTimelineOpen(false);
     void quickAssist.start(need);
   };
+  // Trong lúc tìm và hỏi, bản đồ được dọn sạch; tuyến cũ chỉ ẩn đi, bấm "Không" là hiện lại.
+  const mapCleared = quickAssist.state !== null;
   const showQuickNeeds =
     isNavigationIdle && activePanel === null && !panels.authOpen && !pickTarget && !timelineOpen;
   const layerSwitcherProps = {
@@ -391,19 +398,19 @@ export function App() {
           onBoundsChange={setTrafficBounds}
           // Mũi tên dẫn đường vẽ ở vị trí đã hút về tuyến; vị trí GPS thô vẫn dùng cho tính lại tuyến và báo cáo.
           currentLocation={isNavigationIdle ? currentLocation : navigationDisplayLocation}
-          draftStops={draftStops}
+          draftStops={mapCleared ? { origin: null, destination: null } : draftStops}
           headingDegrees={navigation.headingDegrees}
           isPicking={pickTarget !== null}
           isNavigating={navigationStatus !== 'idle' && navigationStatus !== 'error'}
           layer={layer}
           overlays={overlays}
-          pois={explorer.visiblePois}
+          pois={mapCleared ? [] : explorer.visiblePois}
           highlightedPoiId={explorer.highlightedId}
           onMapClick={handleMapClick}
           onSelectRoute={directions.chooseRoute}
           onPoiClick={explorer.selectById}
-          route={activeRoute}
-          routeOptions={routeOptionsForMap}
+          route={mapCleared ? null : activeRoute}
+          routeOptions={mapCleared ? [] : routeOptionsForMap}
           trafficLayer={trafficLayer}
           view3d={view3d}
           lightTime={lightTime}
@@ -720,6 +727,9 @@ export function App() {
                     : quickAssist.state.straightMeters,
                   minutes: quickAssist.state.plan?.durationMin ?? null,
                   emergency: quickAssist.state.need.category === 'hospital',
+                  turnAround: quickAssist.state.turnAround,
+                  comparedCount: quickAssist.state.comparedCount,
+                  comparisonComplete: quickAssist.state.comparisonComplete,
                 }
               : quickAssist.state
           }

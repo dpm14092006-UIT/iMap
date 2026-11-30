@@ -3,6 +3,7 @@ import { formatDistanceMeters, formatDurationMinutes } from '../../../shared/for
 import { useI18n } from '../../../shared/i18n/I18nProvider';
 import { Button } from '../../../shared/ui/Button';
 import { Icon, type IconName } from '../../../shared/ui/Icon';
+import type { TurnAround } from '../domain/turnAround';
 
 type Props = {
   icon: IconName;
@@ -10,7 +11,16 @@ type Props = {
   /** Nội dung theo trạng thái: đang tìm, đã thấy, hoặc lỗi. */
   view:
     | { status: 'searching' }
-    | { status: 'found'; name: string; meters: number; minutes: number | null; emergency: boolean }
+    | {
+        status: 'found';
+        name: string;
+        meters: number;
+        minutes: number | null;
+        emergency: boolean;
+        turnAround: TurnAround | null;
+        comparedCount: number;
+        comparisonComplete: boolean;
+      }
     | { status: 'error'; message: string };
   onAccept: () => void;
   onRetry: () => void;
@@ -77,7 +87,7 @@ export function QuickAssistDialog({ icon, needLabel, view, onAccept, onRetry, on
         <div aria-live="assertive">
           {view.status === 'searching' ? (
             <h2 id="quick-assist-title" className="mt-4 text-xl font-bold">
-              {t('Đang tìm điểm gần bạn…')}
+              {t('Đang kiểm tra các điểm và đường đi quanh bạn…')}
             </h2>
           ) : view.status === 'error' ? (
             <h2 id="quick-assist-title" className="mt-4 text-lg font-bold">
@@ -100,6 +110,39 @@ export function QuickAssistDialog({ icon, needLabel, view, onAccept, onRetry, on
             </h2>
           )}
         </div>
+        {view.status === 'found' && view.turnAround && (
+          <div
+            data-turn-around={view.turnAround.kind}
+            className={`mt-4 rounded-2xl p-3 ${view.turnAround.kind === 'unknown' ? 'bg-surface-muted text-content-muted' : 'bg-amber-400 text-slate-950'}`}
+          >
+            {view.turnAround.kind === 'unknown' ? (
+              <p className="text-xs font-semibold leading-5">
+                {t(
+                  'Chưa xác định được hướng bạn đang đi. Tuyến bắt đầu về hướng {direction}; nếu bạn đang đi ngược lại thì phải quay đầu.',
+                  { direction: t(view.turnAround.startsToward) },
+                )}
+              </p>
+            ) : (
+              <>
+                <p className="text-xl font-extrabold">
+                  <span aria-hidden="true">↶ </span>
+                  {view.turnAround.kind === 'now'
+                    ? t('Bạn phải quay đầu')
+                    : t('Phải quay đầu sau khoảng {distance}', {
+                        distance: formatDistanceMeters(view.turnAround.meters, language),
+                      })}
+                </p>
+                <p className="mt-1 text-xs font-semibold leading-5">
+                  {view.turnAround.kind === 'now'
+                    ? t(
+                        'Điểm này ở hướng ngược lại. Chỉ quay đầu ở nơi được phép; nếu phải đi tiếp để tìm chỗ quay, quãng đường sẽ dài hơn số trên.',
+                      )
+                    : t('Chỉ quay đầu ở nơi được phép và theo biển báo.')}
+                </p>
+              </>
+            )}
+          </div>
+        )}
         {view.status === 'found' && view.emergency && (
           <p className="mt-3 rounded-xl bg-amber-50 p-2 text-xs font-semibold text-amber-900 dark:bg-amber-400/10 dark:text-amber-100">
             {t('Trường hợp khẩn cấp, hãy gọi 115.')}
@@ -114,6 +157,9 @@ export function QuickAssistDialog({ icon, needLabel, view, onAccept, onRetry, on
               t('Không'),
             )}
             <p className="mt-3 text-[11px] leading-4 text-content-subtle">
+              {view.comparisonComplete
+                ? t('Đã so quãng đường thật của {count} điểm.', { count: view.comparedCount })
+                : t('Chưa so được hết các điểm xung quanh, có thể còn điểm gần hơn.')}{' '}
               {t('Dữ liệu OpenStreetMap, chưa xác minh giờ mở cửa.')}
             </p>
           </>

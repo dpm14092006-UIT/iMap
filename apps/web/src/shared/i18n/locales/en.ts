@@ -935,7 +935,6 @@ export const en: Record<string, string> = {
   'Cần đến bệnh viện': 'Need a hospital',
   'Tìm chỗ đỗ xe': 'Find parking',
   'Đăng nhập để dùng hỗ trợ nhanh.': 'Sign in to use quick help.',
-  'Đang tìm điểm gần bạn…': 'Finding a place near you…',
   'đường thẳng, chưa tính được đường đi': 'in a straight line; no road route yet',
   'theo đường đi, khoảng {duration}': 'by road, about {duration}',
   'Bạn có muốn đến đó ngay?': 'Do you want to go there now?',
@@ -945,4 +944,22 @@ export const en: Record<string, string> = {
   'Dữ liệu OpenStreetMap, chưa xác minh giờ mở cửa.': 'OpenStreetMap data; opening hours are not verified.',
   'Không thấy điểm nào trong bán kính 5 km theo dữ liệu OpenStreetMap.':
     'OpenStreetMap data shows nothing within 5 km.',
+  'Bạn phải quay đầu': 'You need to turn around',
+  'Phải quay đầu sau khoảng {distance}': 'U-turn in about {distance}',
+  'Điểm này ở hướng ngược lại. Chỉ quay đầu ở nơi được phép; nếu phải đi tiếp để tìm chỗ quay, quãng đường sẽ dài hơn số trên.':
+    'This place is behind you. Turn around only where permitted; if you must drive on to find a spot, the distance will be longer than shown.',
+  'Chỉ quay đầu ở nơi được phép và theo biển báo.': 'Turn around only where permitted and follow road signs.',
+  'Chưa xác định được hướng bạn đang đi. Tuyến bắt đầu về hướng {direction}; nếu bạn đang đi ngược lại thì phải quay đầu.':
+    'Your direction of travel is unknown. The route starts heading {direction}; if you are going the other way, you need to turn around.',
+  'Đã so quãng đường thật của {count} điểm.': 'Compared road distance for {count} places.',
+  'Chưa so được hết các điểm xung quanh, có thể còn điểm gần hơn.':
+    'Not every nearby place was compared; a closer one may exist.',
+  'Đang kiểm tra các điểm và đường đi quanh bạn…': 'Checking places and roads around you…',
+  Bắc: 'north',
+  'Đông Bắc': 'northeast',
+  'Đông Nam': 'southeast',
+  Nam: 'south',
+  'Tây Nam': 'southwest',
+  Tây: 'west',
+  'Tây Bắc': 'northwest',
 };
