@@ -1,4 +1,5 @@
 import { useI18n } from '../../../shared/i18n/I18nProvider';
+import { communitySeverity } from '../domain/communitySeverity';
 import { incidentOptions, severityOptions, vehicleScopeLabels } from '../domain/trafficPresentation';
 import type { useTrafficReportForm } from '../hooks/useTrafficReportForm';
 import type { TrafficReportPanelProps } from '../types';
@@ -60,6 +61,25 @@ export function TrafficIncidentList({ incidents, isAuthenticated, loading, error
                     ? ` · ${t('cập nhật')} ${new Date(incident.communityUpdatedAt).toLocaleTimeString(language === 'en' ? 'en-US' : 'vi-VN', { hour: '2-digit', minute: '2-digit' })}`
                     : ` · ${t('chưa có xác nhận mới')}`}
                 </p>
+                {(() => {
+                  const consensus = communitySeverity(incident.severityVotes);
+                  return (
+                    <p data-severity-source className="mt-1 pl-4 text-[11px] text-content-muted">
+                      {consensus
+                        ? t(
+                            'Mức cộng đồng: {level} · {voters} người ({low} Nhẹ, {medium} Vừa, {high} Nặng)',
+                            {
+                              level: t(selectedSeverity?.label ?? ''),
+                              voters: consensus.voters,
+                              ...incident.severityVotes!,
+                            },
+                          )
+                        : t('Mức: {level} · người gửi tự chọn, chưa đủ người để đối chiếu', {
+                            level: t(selectedSeverity?.label ?? ''),
+                          })}
+                    </p>
+                  );
+                })()}
                 {incident.imagePath && photoUrls[incident.id] && (
                   <a
                     href={photoUrls[incident.id]}

@@ -1,5 +1,19 @@
 import type { StopPlace } from '@routetwin/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { MotionFix } from '../../../features/place-assistant/domain/turnAround';
+import {
+  findTurnAround,
+  headingFromFixes,
+  type TurnAround,
+} from '../../../features/place-assistant/domain/turnAround';
+import {
+  bestByRoad,
+  checkNearestByRoad,
+  isComparisonComplete,
+  type Candidate,
+  type Checked,
+} from '../../../features/place-assistant/domain/nearestByRoad';
+import { sampleMotion } from '../../../features/guidance/services/sampleMotion';
 import { assistantApi } from '../../../features/place-assistant/api/assistantApi';
 import {
   QUICK_SEARCH_RADII_METERS,
@@ -22,6 +36,11 @@ export type QuickAssistState =
       straightMeters: number;
       /** Tuyến thật từ vị trí hiện tại; null khi dịch vụ chỉ đường lỗi. */
       plan: RoutePlan | null;
+      /** Cảnh báo phải quay đầu; null khi không thấy cần. */
+      turnAround: TurnAround | null;
+      /** Số điểm đã so quãng đường thật, và đã chắc đây là điểm gần nhất trong danh sách chưa. */
+      comparedCount: number;
+      comparisonComplete: boolean;
       foundAt: number;
     }
   | { status: 'error'; need: QuickNeed; message: string };
@@ -36,10 +55,15 @@ type Options = {
   routeApi: RouteApiClient;
   onStartRoute: (plan: RoutePlan) => void;
   onOpenDirections: (place: ReturnType<typeof placeFromStop>) => void;
+  readMotion?: (signal: AbortSignal) => Promise<MotionFix[]>;
 };
 
+/** API trả tối đa chừng này địa điểm cho một lượt tìm quanh vị trí. */
+const API_PLACE_LIMIT = 8;
+
 /**
- * Hỗ trợ nhanh một chạm: lấy GPS → tìm điểm gần nhất → tính đường → hỏi người dùng có đi ngay không.
+ * Hỗ trợ nhanh một chạm: lấy GPS và hướng đang đi → tìm quanh đó → so quãng đường thật để chọn điểm
+ * gần nhất → kiểm tra có phải quay đầu không → hỏi người dùng có đi ngay không.
  * Không tự đổi tuyến hay tự dẫn đường khi chưa được đồng ý.
  */
 export function useQuickAssist({
@@ -49,6 +73,7 @@ export function useQuickAssist({
   routeApi,
   onStartRoute,
   onOpenDirections,
+  readMotion = sampleMotion,
 }: Options) {
   const [state, setState] = useState<QuickAssistState | null>(null);
   const request = useRef<AbortController | null>(null);
@@ -71,9 +96,21 @@ export function useQuickAssist({
     setState({ status: 'searching', need });
     const fail = (message: string) => setState({ status: 'error', need, message });
     try {
-      const { point } = await locate();
+      const located = await locate();
       if (signal.aborted) return;
-      let nearest: { place: StopPlace; distanceMeters: number } | undefined;
+      // Vài giây theo dõi GPS để biết hướng đang đi và lấy vị trí mới nhất.
+      const fixes = await readMotion(signal);
+      if (signal.aborted) return;
+      const latest = fixes.at(-1);
+      const point = latest ? { lat: latest.lat, lng: latest.lng } : located.point;
+      const origin = basicPlaceFromPoint(point, 'gps');
+      const checked = new Map<string, Checked<StopPlace, RoutePlan>>();
+      const measure = async (place: StopPlace) => {
+        const planned = await routeApi.createPlan([origin, placeFromStop(place)], vehicle);
+        return 'error' in planned ? null : { route: planned, roadMeters: planned.distanceKm * 1000 };
+      };
+      let candidates: Candidate<StopPlace>[] = [];
+      let truncated = false;
       for (const radiusMeters of QUICK_SEARCH_RADII_METERS) {
         const data = await assistantApi.explorePlaces(
           {
@@ -94,24 +131,32 @@ export function useQuickAssist({
           fail('Không tìm được địa điểm.');
           return;
         }
-        nearest = data.places[0];
-        if (nearest) break;
+        candidates = data.places;
+        truncated = data.places.length >= API_PLACE_LIMIT;
+        await checkNearestByRoad(candidates, checked, measure, signal);
+        if (signal.aborted) return;
+        // Chỉ dừng khi đường đi tốt nhất còn nằm trong bán kính đã tìm: ngoài đó có thể còn điểm gần hơn.
+        const best = bestByRoad(checked);
+        const failing = !best && checked.size > 0;
+        if (failing || truncated || (best && best.roadMeters! <= radiusMeters)) break;
       }
-      if (!nearest) {
+      const best = bestByRoad(checked);
+      const fallback = candidates[0];
+      const chosen = best ?? fallback;
+      if (!chosen) {
         fail('Không thấy điểm nào trong bán kính 5 km theo dữ liệu OpenStreetMap.');
         return;
       }
-      const planned = await routeApi.createPlan(
-        [basicPlaceFromPoint(point, 'gps'), placeFromStop(nearest.place)],
-        vehicle,
-      );
-      if (signal.aborted) return;
+      const plan = best?.route ?? null;
       setState({
         status: 'found',
         need,
-        place: nearest.place,
-        straightMeters: nearest.distanceMeters,
-        plan: 'error' in planned ? null : planned,
+        place: chosen.place,
+        straightMeters: chosen.distanceMeters,
+        plan,
+        turnAround: plan ? findTurnAround(plan.legs[0]!, headingFromFixes(fixes)) : null,
+        comparedCount: [...checked.values()].filter((item) => item.roadMeters !== null).length,
+        comparisonComplete: isComparisonComplete(candidates, checked, truncated),
         foundAt: Date.now(),
       });
     } catch (cause) {

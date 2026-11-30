@@ -18,6 +18,8 @@ const categoryTags: Record<StopCategory, { key: string; value: string }> = {
   train_station: { key: 'railway', value: 'station' },
   rest_area: { key: 'highway', value: 'rest_area' },
 };
+/** Overpass không xếp theo khoảng cách: giới hạn quá thấp sẽ cắt mất điểm gần nhất ở khu đông. */
+const MAX_ELEMENTS = 400;
 const payloadSchema = z.object({
   remark: z.string().optional(),
   elements: z
@@ -31,7 +33,7 @@ const payloadSchema = z.object({
         tags: z.record(z.string(), z.string()).optional(),
       }),
     )
-    .max(120),
+    .max(MAX_ELEMENTS),
 });
 /** Public OSM instance: bounded queries, timeout, short-lived cache; replace for larger deployments. */
 export class OverpassStopPlaceProvider implements StopPlaceProvider {
@@ -61,7 +63,7 @@ export class OverpassStopPlaceProvider implements StopPlaceProvider {
       .map((value) => value.toFixed(6))
       .join(',');
     const tag = categoryTags[category];
-    const query = `[out:json][timeout:8];nwr["${tag.key}"="${tag.value}"]["access"!~"^(private|no)$"](${bbox});out center tags 120;`;
+    const query = `[out:json][timeout:8];nwr["${tag.key}"="${tag.value}"]["access"!~"^(private|no)$"](${bbox});out center tags ${MAX_ELEMENTS};`;
     try {
       const response = await fetch(this.endpoint, {
         method: 'POST',

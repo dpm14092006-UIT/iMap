@@ -22,9 +22,15 @@ AI hỗ trợ người đi đường và người gửi báo cáo trong những 
 
 ## Phạm vi AI ảnh hiện tại
 
-Hai tác vụ Gemini nằm trong khu vực **Báo cáo giao thông**, không có trang hoặc mục AI Vision riêng. Backend nhận ảnh JPG/PNG/WebP tối đa 5 MB, yêu cầu đăng nhập, không ghi log ảnh/prompt, yêu cầu phản hồi JSON và kiểm tra lại bằng schema trước khi trả cho giao diện. Gemini nhận `store: false`; kết quả chỉ dùng để điền gợi ý trong form và không được lưu thành báo cáo nếu người dùng chưa bấm gửi. Chức năng mặc định tắt; cần cấu hình `GEMINI_API_KEY` và đặt `GEMINI_TRAFFIC_AI_ENABLED=true` sau khi rà soát phạm vi người dùng và điều khoản.
+Hai tác vụ Gemini nằm trong khu vực **Báo cáo giao thông**, không có trang hoặc mục AI Vision riêng. Backend nhận ảnh JPG/PNG/WebP tối đa 5 MB, yêu cầu đăng nhập, không ghi log ảnh/prompt, yêu cầu phản hồi JSON và kiểm tra lại bằng schema trước khi trả cho giao diện. Gemini nhận `store: false`; kết quả chỉ dùng để gợi ý và đối chiếu trong form và không được lưu thành báo cáo nếu người dùng chưa bấm gửi. Chức năng mặc định tắt; cần cấu hình `GEMINI_API_KEY` và đặt `GEMINI_TRAFFIC_AI_ENABLED=true` sau khi rà soát phạm vi người dùng và điều khoản.
 
 Khi dùng Gemini API ở gói miễn phí, Google có thể dùng nội dung yêu cầu để cải thiện sản phẩm và nội dung có thể được người đánh giá xử lý theo điều khoản dịch vụ. Google cũng ghi trong Gemini API Additional Terms rằng API không được dùng trong ứng dụng hướng tới hoặc có khả năng được người dưới 18 tuổi sử dụng. RouteTwin là bản đồ cộng đồng có thể phục vụ công chúng, nên cần xác định nhóm tuổi và rà soát điều khoản trước khi bật Gemini cho môi trường công khai. Với bất kỳ gói nào, giao diện phải báo rõ trước khi gửi ảnh; người dùng nên tránh ảnh có khuôn mặt hoặc biển số. Dữ liệu báo cáo công khai/nhạy cảm cần được cân nhắc kỹ.
+
+## Mức độ: ảnh và cộng đồng (12/2026)
+
+- **Ảnh:** tác vụ “Gợi ý loại sự cố” trả thêm `severity` (low/medium/high/unknown) từ phần đường nhìn thấy. Ảnh không liên quan hoặc độ tin cậy thấp thì là `unknown`. Mức AI khác mức người gửi chọn thì phải bấm “Đổi” hoặc “Giữ” mới gửi được. Có ảnh chưa đối chiếu thì web hỏi trước; ảnh chỉ đi tới Gemini khi người dùng đồng ý. Đây là gợi ý ở phía web, API không bắt buộc.
+- **Cộng đồng:** migration `0011` trả số phiếu từng mức (cùng loại và loại xe, 75 m, 30 phút, mỗi người một phiếu lấy báo cáo mới nhất). Từ 2 người trở lên, web lấy trung vị (chia đều thì lấy mức giữa thấp hơn) cho danh sách, màu ghim và việc tránh sự cố. Không dùng mô hình AI để quyết định, để kết quả lặp lại và giải thích được.
+- **Chưa dùng:** kết quả AI của ảnh không được lưu thành phiếu; dữ liệu kẹt xe VietMap chưa ghép vào đoạn đường; thông báo đẩy vẫn theo mức của từng báo cáo.
 
 ## Cách triển khai theo đợt
 

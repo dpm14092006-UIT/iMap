@@ -10,7 +10,10 @@ export type IncidentSeverity = 'low' | 'medium' | 'high';
 export type TrafficIncident = {
   id: string;
   type: IncidentKind;
+  /** Mức đang hiển thị: mức chung của cộng đồng nếu đủ người, không thì mức người gửi chọn. */
   severity: IncidentSeverity;
+  reportedSeverity?: IncidentSeverity;
+  severityVotes?: Record<IncidentSeverity, number>;
   vehicleScope: TrafficVehicleScope;
   description: string;
   time: string;

@@ -1,5 +1,6 @@
 import type { TrafficImageAnalysisDto, TrafficReportDto } from '@routetwin/shared';
 import type { IncidentKind, IncidentSeverity, TrafficIncident, TrafficVehicleScope } from '../types';
+import { communitySeverity } from './communitySeverity';
 import { toTrafficMapLayer, type TrafficMapLayer } from './trafficMapLayer';
 
 /** Tên hiển thị của từng loại sự cố (dùng chung cho panel, popup bản đồ). */
@@ -17,7 +18,9 @@ export function toIncidents(reports: TrafficReportDto[]): TrafficIncident[] {
   return reports.map((report) => ({
     id: report.id,
     type: report.incidentType,
-    severity: report.severity,
+    severity: communitySeverity(report.communitySeverityVotes)?.level ?? report.severity,
+    reportedSeverity: report.severity,
+    ...(report.communitySeverityVotes ? { severityVotes: report.communitySeverityVotes } : {}),
     vehicleScope: report.vehicleScope,
     description: report.note || incidentLabels[report.incidentType],
     time: report.createdAt,
@@ -37,7 +40,7 @@ export function toReportsMapLayer(reports: TrafficReportDto[]): TrafficMapLayer 
     reports.map((report) => ({
       id: report.id,
       incidentType: report.incidentType,
-      severity: report.severity,
+      severity: communitySeverity(report.communitySeverityVotes)?.level ?? report.severity,
       vehicleScope: report.vehicleScope,
       title: report.note || incidentLabels[report.incidentType],
       lat: report.lat,

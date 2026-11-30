@@ -39,14 +39,24 @@ function setup({
   locate = async () => ({ point: { lat: 10, lng: 106 } }),
 } = {}) {
   const routeApi = new RouteApiClient();
-  const createPlan = vi.spyOn(routeApi, 'createPlan').mockResolvedValue(routePlan('quick'));
+  const createPlan = vi
+    .spyOn(routeApi, 'createPlan')
+    .mockResolvedValue({ ...routePlan('quick'), distanceKm: 0.7 });
   const explore = vi
     .spyOn(assistantApi, 'explorePlaces')
     .mockResolvedValue(found([{ place, distanceMeters: 640 }]));
   const onStartRoute = vi.fn();
   const onOpenDirections = vi.fn();
   const hook = renderHook(() =>
-    useQuickAssist({ accessToken, vehicle: 'motorcycle', locate, routeApi, onStartRoute, onOpenDirections }),
+    useQuickAssist({
+      readMotion: async () => [],
+      accessToken,
+      vehicle: 'motorcycle',
+      locate,
+      routeApi,
+      onStartRoute,
+      onOpenDirections,
+    }),
   );
   return { hook, createPlan, explore, onStartRoute, onOpenDirections };
 }
@@ -133,5 +143,29 @@ describe('useQuickAssist', () => {
     await act(() => hook.result.current.start(fuel));
     expect(explore).not.toHaveBeenCalled();
     expect(hook.result.current.state).toBeNull();
+  });
+
+  it('chọn điểm gần nhất theo đường đi, không theo đường thẳng', async () => {
+    const { hook, explore, createPlan } = setup();
+    const other = { ...place, id: 'osm-node-2', name: 'Trạm B' };
+    explore.mockResolvedValue(
+      found([
+        { place, distanceMeters: 200 },
+        { place: other, distanceMeters: 600 },
+      ]),
+    );
+    // Trạm A sát bên nhưng phải đi vòng 2,5 km; trạm B chỉ 0,7 km.
+    createPlan.mockImplementation(async (stops) => ({
+      ...routePlan(stops[1]!.id),
+      distanceKm: stops[1]!.id === place.id ? 2.5 : 0.7,
+    }));
+    await act(() => hook.result.current.start(fuel));
+    expect(hook.result.current.state).toMatchObject({
+      status: 'found',
+      place: { name: 'Trạm B' },
+      comparedCount: 2,
+      comparisonComplete: true,
+    });
+    expect(explore).toHaveBeenCalledTimes(1);
   });
 });
