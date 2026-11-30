@@ -3,6 +3,7 @@ import { formatDistanceMeters, formatDurationMinutes } from '../../../shared/for
 import { useI18n } from '../../../shared/i18n/I18nProvider';
 import { Button } from '../../../shared/ui/Button';
 import { Icon, type IconName } from '../../../shared/ui/Icon';
+import { stopCategoryLabels, type StopCategory } from '@routetwin/shared';
 import type { TurnAround } from '../domain/turnAround';
 
 type Props = {
@@ -23,7 +24,11 @@ type Props = {
         /** Điểm đến của chuyến đang đi; có thì ghé xong sẽ đi tiếp tới đó. */
         resumeName: string | null;
       }
-    | { status: 'error'; message: string };
+    | { status: 'error'; message: string }
+    | { status: 'clarify'; question: string; suggestions: StopCategory[] };
+  /** Câu người dùng đã gõ và ai đã hiểu nó (AI hay bộ lọc từ khóa). */
+  typed?: { text: string; by?: 'ai' | 'rules' } | undefined;
+  onPick?: (category: StopCategory) => void;
   onAccept: () => void;
   onRetry: () => void;
   onDismiss: () => void;
@@ -32,7 +37,16 @@ type Props = {
 const bigButton = 'min-h-14 w-full rounded-2xl text-base font-bold';
 
 /** Thông báo lớn phủ màn hình: chỉ có thông tin và hai lựa chọn, đọc được trong một cái liếc. */
-export function QuickAssistDialog({ icon, needLabel, view, onAccept, onRetry, onDismiss }: Props) {
+export function QuickAssistDialog({
+  icon,
+  needLabel,
+  view,
+  typed,
+  onPick,
+  onAccept,
+  onRetry,
+  onDismiss,
+}: Props) {
   const { t, language } = useI18n();
   const dialog = useRef<HTMLDivElement>(null);
 
@@ -86,10 +100,21 @@ export function QuickAssistDialog({ icon, needLabel, view, onAccept, onRetry, on
           <Icon name={icon} size={30} />
         </div>
         <p className="mt-3 text-sm font-semibold text-content-muted">{t(needLabel)}</p>
+        {typed && (
+          <p data-typed className="mt-1 text-xs text-content-subtle">
+            “{typed.text}”
+            {typed.by &&
+              ` · ${typed.by === 'ai' ? t('AI hiểu là {label}', { label: t(needLabel) }) : t('bộ lọc từ khóa hiểu là {label}', { label: t(needLabel) })}`}
+          </p>
+        )}
         <div aria-live="assertive">
           {view.status === 'searching' ? (
             <h2 id="quick-assist-title" className="mt-4 text-xl font-bold">
               {t(view.message ?? 'Đang kiểm tra các điểm và đường đi quanh bạn…')}
+            </h2>
+          ) : view.status === 'clarify' ? (
+            <h2 id="quick-assist-title" className="mt-4 text-lg font-bold">
+              {t(view.question)}
             </h2>
           ) : view.status === 'error' ? (
             <h2 id="quick-assist-title" className="mt-4 text-lg font-bold">
@@ -174,6 +199,17 @@ export function QuickAssistDialog({ icon, needLabel, view, onAccept, onRetry, on
               {t('Dữ liệu OpenStreetMap, chưa xác minh giờ mở cửa.')}
             </p>
           </>
+        ) : view.status === 'clarify' ? (
+          <div className="mt-6 grid gap-3">
+            {view.suggestions.map((category) => (
+              <Button key={category} onClick={() => onPick?.(category)} className={bigButton}>
+                {t(stopCategoryLabels[category])}
+              </Button>
+            ))}
+            <Button variant="secondary" onClick={onDismiss} className={bigButton}>
+              {t('Đóng')}
+            </Button>
+          </div>
         ) : view.status === 'error' ? (
           actions(
             <Button onClick={onRetry} className={bigButton}>

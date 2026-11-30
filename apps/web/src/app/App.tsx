@@ -367,7 +367,7 @@ export function App() {
     },
     onOpenDirections: selection.openDirections,
   });
-  const selectQuickNeed = (need: QuickNeed) => {
+  const selectQuickNeed = (need: QuickNeed | string) => {
     if (authLoading) return;
     if (!isAuthenticated) {
       panels.setAuthOpen(true);
@@ -485,7 +485,7 @@ export function App() {
           <div className={isNavigationIdle ? 'hidden md:block' : ''}>
             <LayerSwitcher align="right" {...layerSwitcherProps} />
           </div>
-          {showQuickNeeds && <QuickHelpButton onSelect={selectQuickNeed} />}
+          {showQuickNeeds && <QuickHelpButton onSelect={selectQuickNeed} onAsk={selectQuickNeed} />}
           <MapControls
             showZoom={!isNavigationIdle}
             view3d={view3d}
@@ -739,6 +739,12 @@ export function App() {
                 }
               : quickAssist.state
           }
+          typed={
+            quickAssist.state.need.query
+              ? { text: quickAssist.state.need.query, by: quickAssist.state.need.understoodBy }
+              : undefined
+          }
+          onPick={quickAssist.pick}
           onAccept={() => void quickAssist.accept()}
           onRetry={quickAssist.retry}
           onDismiss={quickAssist.dismiss}

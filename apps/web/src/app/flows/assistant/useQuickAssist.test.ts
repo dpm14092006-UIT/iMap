@@ -225,4 +225,52 @@ describe('useQuickAssist', () => {
       expect(onStartRoute).not.toHaveBeenCalled();
     });
   });
+
+  describe('ô gõ dùng Gemini', () => {
+    it('gửi câu gõ cho AI đúng một lần, các lượt sau dùng loại AI đã hiểu', async () => {
+      const { hook, explore } = setup();
+      explore
+        .mockResolvedValueOnce({ ...found([]), source: 'ai', category: 'pharmacy' })
+        .mockResolvedValue(found([{ place, distanceMeters: 640 }]));
+      await act(() => hook.result.current.start('đau đầu quá'));
+      expect(explore.mock.calls[0]![0]).toMatchObject({ query: 'đau đầu quá', radiusMeters: 1000 });
+      expect(explore.mock.calls[0]![0]).not.toHaveProperty('skipIntent');
+      expect(explore.mock.calls[0]![0]).not.toHaveProperty('category');
+      expect(explore.mock.calls[1]![0]).toMatchObject({
+        category: 'pharmacy',
+        skipIntent: true,
+        radiusMeters: 5000,
+      });
+      expect(hook.result.current.state).toMatchObject({
+        status: 'found',
+        need: { category: 'pharmacy', query: 'đau đầu quá', understoodBy: 'ai' },
+      });
+    });
+
+    it('AI chưa chắc thì hỏi lại; chọn một loại là tìm bằng loại đó', async () => {
+      const { hook, explore } = setup();
+      explore.mockResolvedValueOnce({
+        status: 'clarify',
+        source: 'ai',
+        question: 'Bạn cần nghỉ ở đâu?',
+        suggestions: ['cafe', 'park'],
+        warnings: [],
+      });
+      await act(() => hook.result.current.start('mệt quá'));
+      expect(hook.result.current.state).toMatchObject({ status: 'clarify', suggestions: ['cafe', 'park'] });
+      explore.mockResolvedValue(found([{ place, distanceMeters: 640 }]));
+      await act(async () => {
+        hook.result.current.pick('cafe');
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(explore.mock.calls.at(-1)![0]).toMatchObject({ category: 'cafe', skipIntent: true });
+    });
+
+    it('bỏ qua câu quá ngắn', async () => {
+      const { hook, explore } = setup();
+      await act(() => hook.result.current.start(' a '));
+      expect(explore).not.toHaveBeenCalled();
+      expect(hook.result.current.state).toBeNull();
+    });
+  });
 });

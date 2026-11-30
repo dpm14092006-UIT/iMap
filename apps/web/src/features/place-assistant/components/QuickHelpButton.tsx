@@ -1,13 +1,29 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useI18n } from '../../../shared/i18n/I18nProvider';
 import { Icon } from '../../../shared/ui/Icon';
 import { Popover } from '../../../shared/ui/Popover';
 import { quickNeeds, type QuickNeed } from '../domain/quickNeeds';
 
 /** Nút tròn nhỏ ở góc bản đồ: bấm mở danh sách nhu cầu, chọn một cái là tìm ngay. */
-export function QuickHelpButton({ onSelect }: { onSelect: (need: QuickNeed) => void }) {
+export function QuickHelpButton({
+  onSelect,
+  onAsk,
+}: {
+  onSelect: (need: QuickNeed) => void;
+  /** Câu người dùng tự gõ: Gemini hiểu thành loại địa điểm. */
+  onAsk: (text: string) => void;
+}) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const ask = (event: FormEvent) => {
+    event.preventDefault();
+    const value = text.trim();
+    if (value.length < 2) return;
+    setOpen(false);
+    setText('');
+    onAsk(value);
+  };
   return (
     <Popover
       open={open}
@@ -47,6 +63,28 @@ export function QuickHelpButton({ onSelect }: { onSelect: (need: QuickNeed) => v
           </button>
         ))}
       </div>
+      <form onSubmit={ask} className="mt-2 flex gap-1.5">
+        <input
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          maxLength={120}
+          enterKeyHint="search"
+          aria-label={t('Hoặc gõ nhu cầu khác')}
+          placeholder={t('Hoặc gõ: đau đầu, mệt muốn nghỉ…')}
+          className="ui-field min-h-11 min-w-0 flex-1 text-[12px]"
+        />
+        <button
+          type="submit"
+          aria-label={t('Hỏi AI')}
+          disabled={text.trim().length < 2}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-white transition hover:bg-brand-700 disabled:bg-slate-300 dark:disabled:bg-slate-700"
+        >
+          <Icon name="sparkles" size={18} />
+        </button>
+      </form>
+      <p className="mt-1.5 px-1 text-[11px] leading-4 text-content-subtle">
+        {t('Câu gõ được gửi đến Google Gemini để hiểu nhu cầu; vị trí của bạn không gửi kèm.')}
+      </p>
     </Popover>
   );
 }

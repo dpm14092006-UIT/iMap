@@ -1,4 +1,4 @@
-import type { StopPlace } from '@routetwin/shared';
+import type { ExplorePlacesResponse, StopCategory, StopPlace } from '@routetwin/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MotionFix } from '../../../features/place-assistant/domain/turnAround';
 import {
@@ -16,7 +16,9 @@ import {
 import { sampleMotion } from '../../../features/guidance/services/sampleMotion';
 import { assistantApi } from '../../../features/place-assistant/api/assistantApi';
 import {
+  needForCategory,
   QUICK_SEARCH_RADII_METERS,
+  type AssistNeed,
   type QuickNeed,
 } from '../../../features/place-assistant/domain/quickNeeds';
 import { placeFromStop } from '../../../features/place-assistant/domain/stopPlace';
@@ -28,10 +30,10 @@ import type { LatLng } from '../../../shared/geo/types';
 import { errorMessage } from '../../../shared/text/errorMessage';
 
 export type QuickAssistState =
-  | { status: 'searching'; need: QuickNeed; message?: string }
+  | { status: 'searching'; need: AssistNeed; message?: string }
   | {
       status: 'found';
-      need: QuickNeed;
+      need: AssistNeed;
       place: StopPlace;
       /** Khoảng cách đường thẳng; chỉ hiển thị khi không tính được đường đi. */
       straightMeters: number;
@@ -46,7 +48,9 @@ export type QuickAssistState =
       comparisonComplete: boolean;
       foundAt: number;
     }
-  | { status: 'error'; need: QuickNeed; message: string };
+  | { status: 'error'; need: AssistNeed; message: string }
+  /** AI chưa chắc người dùng cần loại nào: hỏi lại bằng vài lựa chọn. */
+  | { status: 'clarify'; need: AssistNeed; question: string; suggestions: StopCategory[] };
 
 /** Kết quả để lâu thì vị trí xuất phát đã cũ, không dẫn đường theo nó nữa. */
 const RESULT_TTL_MS = 120_000;
@@ -95,13 +99,22 @@ export function useQuickAssist({
   // Đăng xuất / đổi tài khoản thì bỏ lượt đang chạy; rời màn hình cũng vậy.
   useEffect(() => dismiss, [accessToken, dismiss]);
 
-  const start = async (need: QuickNeed) => {
+  /** `input`: một nút có sẵn, hoặc câu người dùng gõ (Gemini hiểu thành loại địa điểm). */
+  const start = async (input: QuickNeed | string) => {
     if (!accessToken) return;
+    const typed = typeof input === 'string' ? input.trim() : null;
+    if (typed !== null && typed.length < 2) return;
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
     const { signal } = controller;
-    setState({ status: 'searching', need });
+    let need: AssistNeed =
+      typed === null ? (input as QuickNeed) : { label: typed, icon: 'sparkles', query: typed };
+    setState({
+      status: 'searching',
+      need,
+      ...(typed === null ? {} : { message: 'AI đang hiểu nhu cầu và tìm quanh bạn…' }),
+    });
     const fail = (message: string) => setState({ status: 'error', need, message });
     try {
       const located = await locate();
@@ -111,6 +124,38 @@ export function useQuickAssist({
       if (signal.aborted) return;
       const latest = fixes.at(-1);
       const point = latest ? { lat: latest.lat, lng: latest.lng } : located.point;
+      // Câu gõ tự do: hỏi AI một lần (kèm lượt tìm 1 km đầu), các lượt sau dùng loại đã hiểu.
+      let firstPage: ExplorePlacesResponse | null = null;
+      if (typed !== null) {
+        firstPage = await assistantApi.explorePlaces(
+          {
+            query: typed,
+            context: [],
+            mode: 'nearby',
+            center: point,
+            vehicle,
+            radiusMeters: QUICK_SEARCH_RADII_METERS[0],
+          },
+          signal,
+          accessToken,
+        );
+        if (signal.aborted) return;
+        if (firstPage.status === 'clarify') {
+          setState({
+            status: 'clarify',
+            need,
+            question: firstPage.question,
+            suggestions: firstPage.suggestions,
+          });
+          return;
+        }
+        if (firstPage.status !== 'results' || firstPage.mode !== 'nearby') {
+          fail('Không tìm được địa điểm.');
+          return;
+        }
+        need = { ...needForCategory(firstPage.category), query: typed, understoodBy: firstPage.source };
+      }
+      const category = need.category!;
       const origin = basicPlaceFromPoint(point, 'gps');
       const checked = new Map<string, Checked<StopPlace, RoutePlan>>();
       const measure = async (place: StopPlace) => {
@@ -120,20 +165,23 @@ export function useQuickAssist({
       let candidates: Candidate<StopPlace>[] = [];
       let truncated = false;
       for (const radiusMeters of QUICK_SEARCH_RADII_METERS) {
-        const data = await assistantApi.explorePlaces(
-          {
-            query: need.label,
-            context: [],
-            mode: 'nearby',
-            category: need.category,
-            skipIntent: true,
-            center: point,
-            vehicle,
-            radiusMeters,
-          },
-          signal,
-          accessToken,
-        );
+        const data =
+          firstPage && radiusMeters === QUICK_SEARCH_RADII_METERS[0]
+            ? firstPage
+            : await assistantApi.explorePlaces(
+                {
+                  query: need.label,
+                  context: [],
+                  mode: 'nearby',
+                  category,
+                  skipIntent: true,
+                  center: point,
+                  vehicle,
+                  radiusMeters,
+                },
+                signal,
+                accessToken,
+              );
         if (signal.aborted) return;
         if (data.status !== 'results' || data.mode !== 'nearby') {
           fail('Không tìm được địa điểm.');
@@ -180,7 +228,7 @@ export function useQuickAssist({
   const accept = async () => {
     if (state?.status !== 'found') return;
     if (Date.now() - state.foundAt > RESULT_TTL_MS) {
-      void start(state.need);
+      void start(needForCategory(state.need.category!));
       return;
     }
     const found = state;
@@ -213,8 +261,12 @@ export function useQuickAssist({
   };
 
   const retry = () => {
-    if (state) void start(state.need);
+    if (!state) return;
+    const { need } = state;
+    void start(need.category ? needForCategory(need.category) : (need.query ?? need.label));
   };
+  /** Chọn một loại khi AI hỏi lại. */
+  const pick = (category: StopCategory) => void start(needForCategory(category));
 
-  return { state, start, accept, dismiss, retry };
+  return { state, start, accept, dismiss, retry, pick };
 }
