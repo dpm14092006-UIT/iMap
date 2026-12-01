@@ -112,6 +112,8 @@ export function TopBar({
           <Icon name="send" size={18} /> {t('Chỉ đường')}
         </button>
       </div>
+      {/* Khám phá nằm ngay dưới thanh tìm kiếm: một chạm là tìm quanh đây, không phải mở menu. */}
+      <div className="imap-explore-strip">{strip}</div>
       <Popover
         open={menuOpen}
         onClose={() => {
@@ -147,21 +149,6 @@ export function TopBar({
             {t('Cập nhật iMap')}
           </button>
         )}
-        <details className="mb-1">
-          <summary className={`${menuRow} cursor-pointer list-none`}>
-            <Icon name="search" className="text-sky-700 dark:text-sky-300" />
-            {t('Khám phá')}
-            <Icon name="chevron-down" size={16} className="ml-auto" />
-          </summary>
-          <div
-            onClick={(event) => {
-              if ((event.target as Element).closest('button[aria-pressed]')) setMenuOpen(false);
-            }}
-            className="px-2 pb-2"
-          >
-            {strip}
-          </div>
-        </details>
         {menuItems.map(({ key, label, icon, iconClass }) => (
           <button
             key={key}
