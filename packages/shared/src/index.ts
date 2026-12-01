@@ -9,3 +9,4 @@ export * from './schemas/reroute.js';
 export * from './schemas/route-comparison.js';
 export * from './geo/haversine.js';
 export * from './text/vietnamese.js';
+export * from './schemas/traffic-signs.js';

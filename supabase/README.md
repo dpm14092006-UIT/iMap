@@ -68,3 +68,9 @@ Thiếu các biến này thì app vẫn cảnh báo khi đang mở (Realtime + b
 ## Migration 0011: phiếu mức độ của cộng đồng
 
 `0011_community_severity_votes.sql` tạo lại `get_traffic_reports_bbox` (dựa trên bản ở `0007`), thêm ba cột đếm phiếu Nhẹ/Vừa/Nặng. Chạy toàn bộ file trong SQL Editor. Chưa chạy thì web giữ mức do từng người gửi chọn.
+
+## Migration 0012: biển báo giao thông do người dùng đóng góp
+
+`0012_traffic_signs.sql` thêm bảng `traffic_signs` và ba RPC lưu, đọc dọc tuyến, xóa biển của chính mình. Cả ba chỉ dành cho tài khoản đã đăng nhập; khách và tài khoản ẩn danh bị chặn. Cần chạy toàn bộ file trong SQL Editor **trước khi** dùng tab "Biển báo"; nếu chưa chạy, API trả 503 `TRAFFIC_SIGNS_UNAVAILABLE`, các tính năng khác không bị ảnh hưởng.
+
+Đã kiểm tra bằng PostgreSQL cục bộ (mô phỏng `auth` và các hàm PostGIS): chạy hai lần, gộp biển trùng, tách hai chiều, giới hạn 20 biển/giờ và quyền gọi. Chưa chạy trên Supabase thật.

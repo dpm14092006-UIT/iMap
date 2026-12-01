@@ -1,7 +1,13 @@
 import { useI18n } from '../../shared/i18n/I18nProvider';
 
 /** Thẻ nhỏ hiển thị trong lúc panel (lazy) đang tải mã. */
-export function PanelFallback({ label, desktopSide = 'right' }: { label: string; desktopSide?: 'left' | 'right' }) {
+export function PanelFallback({
+  label,
+  desktopSide = 'right',
+}: {
+  label: string;
+  desktopSide?: 'left' | 'right';
+}) {
   const { t } = useI18n();
   return (
     <div

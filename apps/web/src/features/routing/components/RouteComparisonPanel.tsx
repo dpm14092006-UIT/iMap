@@ -218,7 +218,11 @@ export function RouteComparisonPanel({
                   {t('So với tuyến nhanh nhất {route}, tuyến này', { route: result.baselineId })}{' '}
                   {result.evidence.map(({ id, delta }, index) => (
                     <span key={id}>
-                      {index === result.evidence.length - 1 && index > 0 ? ` ${t('và')} ` : index > 0 ? ', ' : ''}
+                      {index === result.evidence.length - 1 && index > 0
+                        ? ` ${t('và')} `
+                        : index > 0
+                          ? ', '
+                          : ''}
                       {describeDelta(id, delta)}
                     </span>
                   ))}
