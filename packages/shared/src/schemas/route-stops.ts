@@ -39,7 +39,6 @@ export type StopPlace = {
   lat: number;
   lng: number;
   category: StopCategory;
-  osmUrl: string;
   openingHours: string | null;
 };
 export type RouteStopCandidate = {

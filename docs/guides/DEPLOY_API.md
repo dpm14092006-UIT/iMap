@@ -3,7 +3,7 @@
 Cấu hình deploy được chuẩn bị cho Vercel Express và Vite; chưa đưa lên tài khoản hosting trong tác vụ này. Không cần chạy Whisper model trong Vercel Function.
 
 ```text
-Vite HTTPS → Express HTTPS /api/route-stops/explore → intent → Overpass → VietMap (khi định tuyến)
+Vite HTTPS → Express HTTPS /api/route-stops/explore → intent → VietMap Autocomplete/Place → VietMap (khi định tuyến)
 Vite → SpeechSynthesis / Web Audio (chỉ phát chỉ dẫn và cảnh báo)
 ```
 
@@ -21,7 +21,6 @@ Import repo GitHub, chọn nhánh `main` cho bản tích hợp. Tạo project v�
 | `RATE_LIMIT_POI_PER_MIN`, `RATE_LIMIT_ROUTES_PER_MIN`, `RATE_LIMIT_PLACES_PER_MIN`, `RATE_LIMIT_OPTIMIZE_PER_MIN` | Lượt/phút/IP cho tìm POI (20), tính tuyến (30), gợi ý/chi tiết/reverse (60), tối ưu nhiều điểm (10). Bộ đếm trong RAM mỗi instance serverless, không phải giới hạn toàn cục |
 | `TRUST_PROXY_HOPS` | Đặt `1` khi chạy sau proxy của Vercel để `req.ip` là IP máy khách; mặc định `0` (nếu để 0 sau proxy, mọi người dùng chung một bộ đếm) |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Cấu hình Supabase hiện có để tính năng traffic/auth liên quan hoạt động |
-| `OVERPASS_API_URL` | Mặc định `https://overpass-api.de/api/interpreter`; public service best effort |
 | `STOP_AI_PROVIDER` | `off` mặc định; hoặc `gemini` nếu muốn model hiểu intent |
 | `STOP_AI_MODEL`, `GEMINI_API_KEY` | Chỉ cần khi dùng Gemini; chọn model có free quota trong tài khoản, không bật billing nếu yêu cầu miễn phí |
 

@@ -1,5 +1,11 @@
 # Tìm điểm dừng dọc tuyến — thiết kế và hướng dẫn kỹ thuật
 
+> **Cập nhật 01/12/2026:** nguồn địa điểm đã chuyển từ Overpass (OpenStreetMap) sang **VietMap**
+> (`VietmapStopPlaceProvider`: Autocomplete v4 theo từ khóa/mã danh mục, Place v4 lấy toạ độ cho tối đa 8 điểm).
+> Dọc tuyến: tìm quanh tối đa 8 điểm mẫu, bán kính 1.500 m. `OVERPASS_API_URL` và trường `osmUrl` đã bỏ.
+> Các mục nhắc Overpass bên dưới là thiết kế cũ, giữ để tham khảo.
+
+
 Ngày triển khai: 09/11/2026. Nhánh tích hợp: `dpm`. Giao diện cuối nằm trong **Trợ lý địa điểm**, chế độ **Dọc tuyến đang đi**. Xem thêm `PLACE_ASSISTANT_TECHNICAL.md` cho chế độ quanh vị trí và âm thanh dẫn đường.
 
 Từ bản phân quyền thành viên, cả `/search` và `/explore` yêu cầu Authorization Bearer token hợp lệ. Xem FEATURE_ACCESS.md.

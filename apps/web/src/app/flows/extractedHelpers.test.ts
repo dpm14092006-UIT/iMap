@@ -91,7 +91,7 @@ describe('hàm chuyển khỏi App.tsx', () => {
       lat: 10.8,
       lng: 106.7,
     } as StopPlace;
-    expect(placeFromStop(stop)).toEqual({ ...stop, source: 'osm' });
+    expect(placeFromStop(stop)).toEqual({ ...stop, source: 'vietmap' });
   });
 
   it('errorMessage', () => {

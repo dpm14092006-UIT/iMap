@@ -13,7 +13,7 @@ Nút tròn ⚡ ở góc phải bản đồ (trên cụm điều khiển) mở da
 - **Đi ngay** thay tuyến đang xem và bắt đầu dẫn đường; **Không** đóng, không đổi gì. Kết quả quá 2 phút thì tìm lại.
 - VietMap lỗi: hiện khoảng cách đường thẳng (có ghi rõ) và nút **Mở chỉ đường**. Không có GPS: báo lỗi, không dùng tâm bản đồ thay thế.
 - Giữ quyền như trợ lý: cần đăng nhập, tính chung hạn mức 5 lượt/phút (mở rộng bán kính tốn thêm một lượt).
-- Giới hạn: API trả 8 điểm gần nhất theo đường thẳng và Overpass tối đa 400 phần tử, nên khu rất dày vẫn có thể sót. Mỗi lần bấm tốn tối đa 6 lượt VietMap. Nút bệnh viện nhắc gọi 115.
+- Giới hạn: API trả 8 điểm gần nhất theo đường thẳng và VietMap Autocomplete trả tối đa 10 kết quả mỗi lượt (lấy toạ độ cho 8 điểm gần nhất), nên khu rất dày vẫn có thể sót. Mỗi lần bấm tốn tối đa 6 lượt VietMap. Nút bệnh viện nhắc gọi 115.
 
 Danh sách nút ở `features/place-assistant/domain/quickNeeds.ts`; luồng điều phối ở `app/flows/assistant/useQuickAssist.ts`.
 
@@ -25,8 +25,8 @@ Chữ / chọn loại → bản nháp → người dùng bấm Tìm
 → AiStopIntentParser hoặc KeywordStopIntentParser
 → intent được Zod kiểm tra
 → chưa rõ: clarify → người dùng chọn loại
-→ quanh vị trí: Overpass → haversine → POI
-→ dọc tuyến: Overpass → VietMap A-B và A-POI-B → lọc đi thêm → POI
+→ quanh vị trí: VietMap Autocomplete + Place → haversine → POI
+→ dọc tuyến: VietMap Autocomplete quanh tối đa 8 điểm mẫu → VietMap A-B và A-POI-B → lọc đi thêm → POI
 ```
 
 14 nhóm: trạm xăng, cà phê, nhà hàng, nhà thuốc, ATM, nhà vệ sinh, trường học, bệnh viện, bãi đỗ xe, công viên, thư viện, trạm xe buýt, ga tàu, trạm nghỉ. OSM dùng tag cố định và loại điểm private/no. Không tạo POI, đánh giá, giá hoặc giờ mở cửa bằng AI.

@@ -87,14 +87,6 @@ export function AssistantResults({ route, onFocus, onDirections, onAddStop, form
                     >
                       {t('Chỉ đường đến đây')}
                     </Button>
-                    <a
-                      href={place.osmUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="self-center text-[11px] text-brand-700 dark:text-indigo-300 underline"
-                    >
-                      {t('Nguồn OSM')}
-                    </a>
                   </div>
                 </article>
               ))}
@@ -127,15 +119,7 @@ export function AssistantResults({ route, onFocus, onDirections, onAddStop, form
                   <h3 className="text-[12px] font-bold text-content">{candidate.place.name}</h3>
                   <p className="mt-1 text-[11px] text-content-subtle">{candidate.place.address}</p>
                   <p className="mt-2 text-[11px] leading-5 text-content-muted">{candidate.reason}</p>
-                  <div className="mt-2 flex items-center justify-between">
-                    <a
-                      href={candidate.place.osmUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[11px] text-brand-700 dark:text-indigo-300 underline"
-                    >
-                      {t('Nguồn OSM')}
-                    </a>
+                  <div className="mt-2 flex items-center justify-end">
                     <Button
                       type="button"
                       onClick={() =>

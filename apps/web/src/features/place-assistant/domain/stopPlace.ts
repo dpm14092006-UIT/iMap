@@ -10,6 +10,6 @@ export function placeFromStop(place: StopPlace): Place {
     category: place.category,
     lat: place.lat,
     lng: place.lng,
-    source: 'osm',
+    source: 'vietmap',
   };
 }

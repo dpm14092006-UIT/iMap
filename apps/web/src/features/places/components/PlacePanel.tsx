@@ -21,8 +21,8 @@ type PlacePanelProps = {
 const sourceLabels: Record<PlaceSource, string> = {
   popular: 'Địa điểm gợi ý có sẵn',
   vietmap: 'Tìm thấy qua VietMap',
-  // Trợ lý địa điểm vẫn dùng dữ liệu OSM (Overpass); giấy phép ODbL yêu cầu ghi nguồn.
-  osm: 'Tìm thấy qua dữ liệu OpenStreetMap',
+  // Giá trị cũ còn trong lịch sử trên máy người dùng; trợ lý địa điểm giờ dùng VietMap.
+  osm: 'Tìm thấy qua trợ lý địa điểm',
   map: 'Điểm chọn trên bản đồ',
   gps: 'Vị trí GPS của thiết bị',
   poi: 'Tìm thấy qua VietMap',

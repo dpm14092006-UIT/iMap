@@ -21,7 +21,6 @@ const place = {
   category: 'fuel' as const,
   lat: 10.005,
   lng: 106.005,
-  osmUrl: 'https://www.openstreetmap.org/node/1',
   openingHours: null,
 };
 const found = (places: { place: typeof place; distanceMeters: number }[]) => ({

@@ -22,11 +22,31 @@ type TopBarProps = {
   onSelectFeature: (feature: FeatureKey) => void;
 };
 
-const menuItems: { key: FeatureKey; label: string; icon: IconName }[] = [
-  { key: 'traffic', label: 'Giao thông', icon: 'traffic' },
-  { key: 'multi', label: 'Lộ trình nhiều điểm', icon: 'multi-stop' },
-  { key: 'saved', label: 'Tuyến đã lưu', icon: 'bookmark' },
-  { key: 'assistant', label: 'Trợ lý địa điểm', icon: 'sparkles' },
+const menuItems: { key: FeatureKey; label: string; icon: IconName; iconClass: string }[] = [
+  {
+    key: 'traffic',
+    label: 'Giao thông',
+    icon: 'traffic',
+    iconClass: 'text-amber-700 dark:text-amber-300',
+  },
+  {
+    key: 'multi',
+    label: 'Lộ trình nhiều điểm',
+    icon: 'multi-stop',
+    iconClass: 'text-indigo-700 dark:text-indigo-300',
+  },
+  {
+    key: 'saved',
+    label: 'Tuyến đã lưu',
+    icon: 'bookmark',
+    iconClass: 'text-emerald-700 dark:text-emerald-300',
+  },
+  {
+    key: 'assistant',
+    label: 'Trợ lý địa điểm',
+    icon: 'sparkles',
+    iconClass: 'text-violet-700 dark:text-violet-300',
+  },
 ];
 const menuRow = 'ui-button ui-button-ghost min-h-11 w-full justify-start gap-3 px-3 text-left text-sm';
 
@@ -129,7 +149,7 @@ export function TopBar({
         )}
         <details className="mb-1">
           <summary className={`${menuRow} cursor-pointer list-none`}>
-            <Icon name="search" />
+            <Icon name="search" className="text-sky-700 dark:text-sky-300" />
             {t('Khám phá')}
             <Icon name="chevron-down" size={16} className="ml-auto" />
           </summary>
@@ -142,7 +162,7 @@ export function TopBar({
             {strip}
           </div>
         </details>
-        {menuItems.map(({ key, label, icon }) => (
+        {menuItems.map(({ key, label, icon, iconClass }) => (
           <button
             key={key}
             type="button"
@@ -152,7 +172,7 @@ export function TopBar({
               onSelectFeature(key);
             }}
           >
-            <Icon name={icon} />
+            <Icon name={icon} className={iconClass} />
             {t(label)}
           </button>
         ))}
@@ -166,7 +186,7 @@ export function TopBar({
               onShowVietnam();
             }}
           >
-            <Icon name="globe" />
+            <Icon name="globe" className="text-teal-700 dark:text-teal-300" />
             {t('Xem toàn Việt Nam')}
           </button>
         )}
@@ -178,7 +198,7 @@ export function TopBar({
             onInfo();
           }}
         >
-          <Icon name="info" />
+          <Icon name="info" className="text-blue-700 dark:text-blue-300" />
           {t('Thông tin bản đồ')}
         </button>
         <div className="mt-1 border-t border-line pt-1">
@@ -198,19 +218,22 @@ export function TopBar({
               {t('Đăng nhập')}
             </a>
           )}
-          <label className="flex min-h-11 items-center gap-3 px-3 text-sm font-medium">
+          {/* Một chạm là đổi ngôn ngữ: chỉ có hai lựa chọn nên không cần danh sách thả xuống. */}
+          <button
+            type="button"
+            onClick={() => setLanguage(language === 'vi' ? 'en' : 'vi')}
+            className={menuRow}
+            aria-label={t(language === 'vi' ? 'Đổi ngôn ngữ sang English' : 'Đổi ngôn ngữ sang Tiếng Việt')}
+          >
             <Icon name="globe" />
-            <span className="flex-1">{t('Ngôn ngữ')}</span>
-            <select
-              aria-label={t('Ngôn ngữ')}
-              value={language}
-              onChange={(event) => setLanguage(event.target.value === 'en' ? 'en' : 'vi')}
-              className="ui-field min-h-11 w-auto font-semibold"
+            <span className="flex-1 text-left">{t('Ngôn ngữ')}</span>
+            <span
+              aria-hidden="true"
+              className="grid h-9 w-9 place-items-center rounded-full bg-brand-600 text-xs font-bold tracking-wide text-white shadow-sm ring-2 ring-brand-100 transition-transform active:scale-90 dark:bg-indigo-500 dark:ring-indigo-300/30"
             >
-              <option value="vi">VI</option>
-              <option value="en">EN</option>
-            </select>
-          </label>
+              {language === 'vi' ? 'VI' : 'EN'}
+            </span>
+          </button>
         </div>
       </Popover>
     </header>

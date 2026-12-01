@@ -26,7 +26,7 @@ import { useSavedRoutes } from '../features/my-routes/hooks/useSavedRoutes';
 import { PushPermissionCard } from '../features/notifications/components/PushPermissionCard';
 import { QuickAssistDialog } from '../features/place-assistant/components/QuickAssistDialog';
 import { QuickHelpButton } from '../features/place-assistant/components/QuickHelpButton';
-import type { QuickNeed } from '../features/place-assistant/domain/quickNeeds';
+import { needTone, type QuickNeed } from '../features/place-assistant/domain/quickNeeds';
 import { placeFromStop } from '../features/place-assistant/domain/stopPlace';
 import { findPopularPlaceNear } from '../features/places/domain/nearbyPopularPlace';
 import { RouteApiClient } from '../features/routing/api/RouteApiClient';
@@ -721,6 +721,7 @@ export function App() {
       {quickAssist.state && (
         <QuickAssistDialog
           icon={quickAssist.state.need.icon}
+          badgeClassName={needTone(quickAssist.state.need.category).badge}
           needLabel={quickAssist.state.need.label}
           view={
             quickAssist.state.status === 'found'
