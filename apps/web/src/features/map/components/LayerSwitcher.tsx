@@ -31,6 +31,9 @@ const baseOptions = [
   { id: 'admin', label: 'Hành chính', icon: 'globe' },
 ] as const;
 
+/** Chiều rộng menu (khớp lớp `w-[280px]`). */
+const PANEL_WIDTH = 280;
+
 const overlayOptions: { key: keyof MapOverlays; label: string; hint: string }[] = [
   { key: 'traffic', label: 'Giao thông trực tiếp', hint: 'Quầng màu quanh sự cố và đoạn tắc trên tuyến' },
   { key: 'incidents', label: 'Sự cố cộng đồng', hint: 'Marker kẹt xe, tai nạn, ngập…' },
@@ -52,9 +55,13 @@ export function LayerSwitcher({
   const triggerRef = useRef<HTMLButtonElement>(null);
   // Mở về phía còn nhiều chỗ hơn (trên/dưới nút) và giới hạn chiều cao theo khoảng trống thật:
   // khi dẫn đường trên màn hình thấp, bảng điều hướng đẩy nút lên cao nên phía trên có thể rất hẹp.
-  const [placement, setPlacement] = useState<{ above: boolean; maxHeight: number; lift: number } | null>(
-    null,
-  );
+  const [placement, setPlacement] = useState<{
+    above: boolean;
+    maxHeight: number;
+    lift: number;
+    /** Số px phải đẩy menu vào trong để không tràn mép trái/phải màn hình. */
+    nudge: number;
+  } | null>(null);
   useLayoutEffect(() => {
     if (!open || inMenu) return;
     let last = '';
@@ -73,10 +80,19 @@ export function LayerSwitcher({
       const spaceAbove = anchorTop - topLimit - gap;
       const spaceBelow = overlapsTrigger ? 0 : bottomLimit - rect.bottom - gap;
       const above = spaceAbove >= 320 || spaceAbove >= spaceBelow;
+      // Chiều ngang: menu rộng tối đa 280 px, canh theo mép nút. Nút chưa về đúng chỗ (vừa xoay/thu màn
+      // hình, máy chậm) hoặc màn quá hẹp thì menu có thể tràn mép; đẩy vào trong cho vừa.
+      const edge = 8;
+      const width = Math.min(PANEL_WIDTH, window.innerWidth - 2 * edge);
+      const nudge =
+        align === 'right'
+          ? Math.max(0, Math.round(edge - (rect.right - width)))
+          : Math.max(0, Math.round(rect.left + width - (window.innerWidth - edge)));
       const next = {
         above,
         maxHeight: Math.max(120, Math.floor(above ? spaceAbove : spaceBelow)),
         lift: above ? Math.max(0, Math.round(rect.top - anchorTop)) : 0,
+        nudge,
       };
       const key = JSON.stringify(next);
       if (key !== last) {
@@ -93,7 +109,7 @@ export function LayerSwitcher({
     };
     loop();
     return () => cancelAnimationFrame(frame);
-  }, [open, inMenu]);
+  }, [open, inMenu, align]);
   const titleId = useId();
   const base = layer === 'satellite' ? 'satellite' : 'street';
   // Khi dẫn đường, trừ cột nút bản đồ và các khoảng cách đến mép màn hình.
@@ -118,6 +134,12 @@ export function LayerSwitcher({
           ? {
               maxHeight: placement.maxHeight,
               ...(placement.lift ? { marginBottom: placement.lift + 8 } : {}),
+              // Canh phải thì dịch sang phải (margin-right âm), canh trái thì dịch sang trái.
+              ...(placement.nudge
+                ? align === 'right'
+                  ? { marginRight: -placement.nudge }
+                  : { marginLeft: -placement.nudge }
+                : {}),
             }
           : undefined
       }
