@@ -38,11 +38,11 @@ export function TrafficReportPanel(props: TrafficReportPanelProps & { onViewMap:
       <div className="mb-3 grid grid-cols-3 gap-1.5" aria-label={t('Tình hình giao thông')} role="group">
         {(
           [
-            ['list', 'Danh sách', 'filter'],
-            ['map', 'Bản đồ', 'layers'],
-            ['report', 'Báo sự cố', 'warning'],
+            ['list', 'Danh sách', 'filter', 'text-sky-700 dark:text-sky-300'],
+            ['map', 'Bản đồ', 'layers', 'text-teal-700 dark:text-teal-300'],
+            ['report', 'Báo sự cố', 'warning', 'text-amber-700 dark:text-amber-300'],
           ] as const
-        ).map(([key, label, icon]) => (
+        ).map(([key, label, icon, iconClass]) => (
           <button
             key={key}
             type="button"
@@ -53,7 +53,7 @@ export function TrafficReportPanel(props: TrafficReportPanelProps & { onViewMap:
             }}
             className={`ui-button min-h-11 gap-1 px-1 ${view === key ? 'ui-button-primary' : 'ui-button-secondary'}`}
           >
-            <Icon name={icon} size={16} className="shrink-0" />
+            <Icon name={icon} size={16} className={`shrink-0 ${view === key ? '' : iconClass}`} />
             {t(label)}
           </button>
         ))}
