@@ -63,6 +63,17 @@ main {
   outline: 2px solid rgb(var(--focus));
   outline-offset: 2px;
 }
+/* Góc trên phải của bản đồ (gợi ý phóng to, bản đồ phụ Điều 20) vốn canh ngay dưới thanh trên cùng;
+   khi có hàng chip Khám phá thì hạ thêm đúng chiều cao hàng chip để không bị che. */
+main:has(.imap-explore-strip) .maplibregl-ctrl-top-right {
+  padding-top: 58px;
+}
+@media (min-width: 768px) {
+  /* Desktop: bảng bên đang mở thì hàng chip ẩn, góc trên phải về chỗ cũ. */
+  main[data-panel-open='true']:has(.imap-explore-strip) .maplibregl-ctrl-top-right {
+    padding-top: 0;
+  }
+}
 /* Hàng chip Khám phá ngay dưới thanh trên cùng (desktop: dưới ô tìm kiếm; mobile: dưới logo và menu). */
 .imap-explore-strip {
   position: absolute;
