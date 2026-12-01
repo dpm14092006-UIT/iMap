@@ -82,8 +82,7 @@ export function SheetPanel({
     const measure = () => {
       const next = {
         left: !isMobile && desktopSide === 'left' ? element.offsetLeft + element.offsetWidth : 0,
-        right:
-          isMobile || desktopSide === 'left' ? 0 : parent.clientWidth - element.offsetLeft,
+        right: isMobile || desktopSide === 'left' ? 0 : parent.clientWidth - element.offsetLeft,
         bottom: parent.clientHeight - element.offsetTop,
       };
       setInset((current) =>
