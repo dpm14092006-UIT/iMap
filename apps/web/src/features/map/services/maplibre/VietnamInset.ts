@@ -1,7 +1,14 @@
 import { usableChain, type BasemapProvider } from '../../basemap/providers';
 import { VIETNAM_ARCHIPELAGOS } from '../../domain/vietnamArchipelagos';
 import { needsTerritoryInset } from '../../domain/vietnamTerritory';
-import { EMPTY_COLLECTION, maplibregl, textElement, transformMapRequest, type GLMap } from './gl';
+import {
+  EMPTY_COLLECTION,
+  maplibregl,
+  textElement,
+  transformMapRequest,
+  type GLMap,
+  type GLMapErrorEvent,
+} from './gl';
 import { VIETNAM_TERRITORY_LNGLAT_BOUNDS } from './MaplibreCamera';
 import { fetchVappStyle, rasterStyle } from './MaplibreBasemap';
 
@@ -240,7 +247,7 @@ export class VietnamInset implements maplibregl.IControl {
       this.failed.add(provider.id);
       this.showProvider(rest);
     };
-    const onError = (event: { error?: { status?: number }; sourceId?: string }) => {
+    const onError = (event: GLMapErrorEvent) => {
       if (event.sourceId === 'inset-viewport') return;
       const status = event.error?.status;
       if (!ready && status !== 404) fail();

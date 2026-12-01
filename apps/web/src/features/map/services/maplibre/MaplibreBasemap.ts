@@ -1,7 +1,7 @@
 import type { StyleSpecification } from 'maplibre-gl';
 import { pickBasemap, type BasemapProvider } from '../../basemap/providers';
 import type { MapLayer } from '../../types';
-import { vietmapProxyBase, type GLMap } from './gl';
+import { vietmapProxyBase, type GLMap, type GLMapErrorEvent } from './gl';
 
 export const VAPP_ORIGIN = 'https://map.vapp.vn';
 const BACKGROUND = '#e8ece7';
@@ -200,10 +200,7 @@ export class MaplibreBasemap {
     if (this.attempt?.styleLoaded) this.attempt.ready = true;
   };
 
-  private readonly onError = (event: {
-    error: Error & { status?: number; url?: string };
-    sourceId?: string;
-  }) => {
+  private readonly onError = (event: GLMapErrorEvent) => {
     const attempt = this.attempt;
     // Lỗi từ nguồn iMap tự vẽ (tuyến, giao thông…) không liên quan nền. Yêu cầu bị hủy khi đổi style, hay
     // lỗi của nguồn thuộc style cũ (đã gỡ), cũng không phải lỗi của nguồn đang thử.

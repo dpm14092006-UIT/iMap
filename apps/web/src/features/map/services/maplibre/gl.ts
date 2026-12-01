@@ -8,6 +8,10 @@ maplibregl.setWorkerUrl(workerUrl);
 
 export { maplibregl };
 export type GLMap = maplibregl.Map;
+export type GLMapErrorEvent = maplibregl.ErrorEvent & {
+  error: maplibregl.ErrorEvent['error'] & { name?: string; status?: number; url?: string };
+  sourceId?: string;
+};
 
 /**
  * Cả ứng dụng (ngưỡng nhãn đảo, flyTo(…, 15), maxZoom khi fit…) dùng mức zoom theo ô 256 px.
