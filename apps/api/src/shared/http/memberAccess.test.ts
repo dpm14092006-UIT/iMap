@@ -24,6 +24,8 @@ const protectedEndpoints = [
   ['POST', '/api/route-stops/search'],
   ['POST', '/api/route-stops/explore'],
   ['POST', '/api/traffic-reports/analyze-image'],
+  ['POST', '/api/traffic-signs/along-route'],
+  ['POST', '/api/traffic-signs'],
 ] as const;
 describe('member access on the actual application', () => {
   it('does not expose retired speech recognition endpoints', async () => {
@@ -31,7 +33,7 @@ describe('member access on the actual application', () => {
     expect((await fetch(base + '/api/voice/config')).status).toBe(404);
     expect((await fetch(base + '/api/voice/transcribe', { method: 'POST' })).status).toBe(404);
   });
-  it('blocks every AI endpoint before invoking providers for an anonymous visitor', async () => {
+  it('blocks every member endpoint before invoking providers for an anonymous visitor', async () => {
     const auth = vi.spyOn(SupabaseClientFactory.prototype, 'create');
     const { base, stops, explore } = await start();
     for (const [method, path] of protectedEndpoints) {

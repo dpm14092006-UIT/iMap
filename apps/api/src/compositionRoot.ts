@@ -16,6 +16,7 @@ import { TrafficController } from './modules/traffic/presentation/TrafficControl
 import { AnalyzeTrafficImageUseCase } from './modules/traffic/application/use-cases/AnalyzeTrafficImageUseCase.js';
 import { GeminiTrafficImageAnalyzer } from './modules/traffic/infrastructure/providers/GeminiTrafficImageAnalyzer.js';
 import { SupabaseTrafficImageAnalysisQuota } from './modules/traffic/infrastructure/repositories/SupabaseTrafficImageAnalysisQuota.js';
+import { SupabaseTrafficSignRepository } from './modules/traffic-signs/SupabaseTrafficSignRepository.js';
 import { VietmapPlaceSearchProvider } from './modules/places/infrastructure/providers/VietmapPlaceSearchProvider.js';
 import { SearchPlacesUseCase } from './modules/places/application/use-cases/SearchPlacesUseCase.js';
 import { ReverseGeocodeUseCase } from './modules/places/application/use-cases/ReverseGeocodeUseCase.js';
@@ -141,11 +142,13 @@ export function createContainer() {
     poi: perMinuteRateLimit(env.RATE_LIMIT_POI_PER_MIN),
     routes: perMinuteRateLimit(env.RATE_LIMIT_ROUTES_PER_MIN),
     routeComparison: perMinuteRateLimit(15),
+    trafficSigns: perMinuteRateLimit(60),
     places: perMinuteRateLimit(env.RATE_LIMIT_PLACES_PER_MIN),
     optimize: perMinuteRateLimit(env.RATE_LIMIT_OPTIMIZE_PER_MIN),
   };
   return {
     rateLimits,
+    trafficSignRepository: new SupabaseTrafficSignRepository(),
     optimizationController,
     trafficController,
     placeSearchController,

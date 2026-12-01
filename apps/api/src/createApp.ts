@@ -11,6 +11,7 @@ import { createOptimizationRouter } from './modules/optimization/presentation/op
 import { createPlacesRouter } from './modules/places/presentation/placesRouter.js';
 import { createRouteStopsRouter } from './modules/route-stops/presentation/routeStopsRouter.js';
 import { createTrafficRouter } from './modules/traffic/presentation/trafficRouter.js';
+import { createTrafficSignsRouter } from './modules/traffic-signs/trafficSignsRouter.js';
 import { errorHandler } from './shared/http/errorHandler.js';
 import { notImplemented } from './shared/http/notImplemented.js';
 import { getRequestId } from './shared/http/requestContext.js';
@@ -78,6 +79,10 @@ export function createApp(container = createContainer()) {
   app.use('/api/map/vietmap', createVietmapBasemapRouter(env.VIETMAP_TILEMAP_API_KEY ?? env.VIETMAP_API_KEY));
   app.use('/api/map/vnsdi', createVnsdiBasemapRouter(env.VNSDI_BASEMAP_TOKEN));
   app.use('/api/traffic-reports', createTrafficRouter(container.trafficController));
+  app.use(
+    '/api/traffic-signs',
+    createTrafficSignsRouter(container.trafficSignRepository, container.rateLimits.trafficSigns),
+  );
   app.use('/api/push', createPushRouter({ enabled: webPushConfigured, publicKey: env.WEB_PUSH_PUBLIC_KEY }));
   app.use(
     '/api/places',

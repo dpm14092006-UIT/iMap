@@ -32,6 +32,8 @@ import { findPopularPlaceNear } from '../features/places/domain/nearbyPopularPla
 import { RouteApiClient } from '../features/routing/api/RouteApiClient';
 import { useDirections } from '../features/routing/hooks/useDirections';
 import type { RoutePlan } from '../features/routing/types';
+import { SignAlertBanner } from '../features/traffic-signs/components/SignAlertBanner';
+import { useSignAlerts } from '../features/traffic-signs/hooks/useSignAlerts';
 import { vietnamBounds } from '../features/traffic/api/trafficApi';
 import { RouteTrafficAlert } from '../features/traffic/components/RouteTrafficAlert';
 import { useTrafficReports } from '../features/traffic/hooks/useTrafficReports';
@@ -199,6 +201,15 @@ export function App() {
       : -1,
     distanceMeters: navigation.distanceToInstructionMeters,
     alert: routeAlert.alert,
+  });
+  // Biển báo cộng đồng dọc tuyến: báo trước khoảng 500 m khi đang dẫn đường.
+  const signAlerts = useSignAlerts({
+    accessToken: isAuthenticated ? accessToken : null,
+    route: navigationRoute ?? activeRoute,
+    status: navigationStatus,
+    progressRatio: navigation.progressRatio,
+    soundEnabled: () => navigationAudio.enabled,
+    paused: Boolean(routeAlert.alert),
   });
   useRecentRouteEndpoints(activeRoute);
 
@@ -654,6 +665,14 @@ export function App() {
             }
             onReport={reporting.report}
             onClearance={reporting.verify}
+            signs={{
+              headingDegrees: isNavigating ? navigation.headingDegrees : null,
+              hasRoute: Boolean(navigationRoute ?? activeRoute),
+              routeSigns: signAlerts.onRoute,
+              loading: signAlerts.loading,
+              failed: signAlerts.failed,
+              onChanged: signAlerts.refresh,
+            }}
           />
         </Suspense>
       )}
@@ -697,6 +716,14 @@ export function App() {
           onKeep={routeAlert.keep}
           belowNavigationBanner={!isNavigationIdle && activePanel !== null}
           onClose={routeAlert.close}
+        />
+      )}
+
+      {signAlerts.alert && (
+        <SignAlertBanner
+          alert={signAlerts.alert}
+          onClose={signAlerts.dismiss}
+          belowNavigationBanner={!isNavigationIdle && activePanel !== null}
         />
       )}
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SignPanel, type SignPanelProps } from '../../traffic-signs/components/SignPanel';
 import { Button } from '../../../shared/ui/Button';
 import { Icon } from '../../../shared/ui/Icon';
 import { Textarea } from '../../../shared/ui/Input';
@@ -10,10 +11,17 @@ import { TrafficIncidentList } from './TrafficIncidentList';
 import { TrafficPhotoField } from './TrafficPhotoField';
 import { TrafficReportFields } from './TrafficReportFields';
 
-export function TrafficReportPanel(props: TrafficReportPanelProps & { onViewMap: () => void }) {
+export function TrafficReportPanel(
+  props: TrafficReportPanelProps & {
+    onViewMap: () => void;
+    signs: Omit<SignPanelProps, 'selectedPoint' | 'accessToken' | 'onSignIn'>;
+  },
+) {
   const { incidents, selectedPoint, isAuthenticated, loading, error, onClose, onSignIn } = props;
   const form = useTrafficReportForm(props);
-  const [view, setView] = useState<'list' | 'map' | 'report'>(() => (selectedPoint ? 'report' : 'list'));
+  const [view, setView] = useState<'list' | 'map' | 'report' | 'signs'>(() =>
+    selectedPoint ? 'report' : 'list',
+  );
   const {
     t,
     severity,
@@ -35,12 +43,13 @@ export function TrafficReportPanel(props: TrafficReportPanelProps & { onViewMap:
   const severityLabel = (id: string) => t(severityOptions.find((item) => item.id === id)?.label ?? '');
   return (
     <SheetPanel title={t('Tình hình giao thông')} icon="traffic" onClose={onClose}>
-      <div className="mb-3 grid grid-cols-3 gap-1.5" aria-label={t('Tình hình giao thông')} role="group">
+      <div className="mb-3 grid grid-cols-2 gap-1.5" aria-label={t('Tình hình giao thông')} role="group">
         {(
           [
             ['list', 'Danh sách', 'filter', 'text-sky-700 dark:text-sky-300'],
             ['map', 'Bản đồ', 'layers', 'text-teal-700 dark:text-teal-300'],
             ['report', 'Báo sự cố', 'warning', 'text-amber-700 dark:text-amber-300'],
+            ['signs', 'Biển báo', 'pin', 'text-rose-700 dark:text-rose-300'],
           ] as const
         ).map(([key, label, icon, iconClass]) => (
           <button
@@ -219,6 +228,14 @@ export function TrafficReportPanel(props: TrafficReportPanelProps & { onViewMap:
           )}
         </>
       )}
+      {view === 'signs' && (
+        <SignPanel
+          {...props.signs}
+          selectedPoint={selectedPoint}
+          accessToken={isAuthenticated ? props.accessToken : null}
+          onSignIn={onSignIn}
+        />
+      )}
       {view === 'list' && (
         <TrafficIncidentList
           incidents={incidents}
@@ -228,7 +245,7 @@ export function TrafficReportPanel(props: TrafficReportPanelProps & { onViewMap:
           form={form}
         />
       )}
-      <p className="mt-4 text-[11px] leading-4 text-content-subtle">
+      <p className="mt-4 text-[11px] leading-4 text-content-subtle" hidden={view === 'signs'}>
         {t(
           'Báo cáo được chia sẻ với mọi người dùng iMap và tự ẩn khi hết hạn. Hãy tự xác minh tình hình trước khi di chuyển.',
         )}
