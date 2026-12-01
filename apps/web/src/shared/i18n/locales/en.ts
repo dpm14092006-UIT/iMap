@@ -128,6 +128,8 @@ export const en: Record<string, string> = {
   English: 'English',
   'Tiếng Việt': 'Vietnamese',
   'Ngôn ngữ': 'Language',
+  'Đổi ngôn ngữ sang English': 'Switch language to English',
+  'Đổi ngôn ngữ sang Tiếng Việt': 'Switch language to Vietnamese',
   'Ăn uống': 'Food & drink',
   'Khám phá': 'Explore',
   'Cập nhật kết quả khi di chuyển bản đồ': 'Update results when the map moves',
@@ -160,7 +162,7 @@ export const en: Record<string, string> = {
   'Điểm chọn trên bản đồ': 'Point selected on the map',
   'Vị trí GPS của thiết bị': 'Device GPS location',
   'Tìm thấy qua VietMap': 'Found with VietMap',
-  'Tìm thấy qua dữ liệu OpenStreetMap': 'Found with OpenStreetMap data',
+  'Tìm thấy qua trợ lý địa điểm': 'Found with the place assistant',
   'Tuyến đường đã lưu': 'Saved routes',
   'Hành trình của bạn': 'Your trips',
   'Chưa có tuyến đã lưu': 'No saved routes yet',
@@ -324,8 +326,8 @@ export const en: Record<string, string> = {
   'TÌM THEO NHU CẦU': 'SEARCH BY NEED',
   'Cách dùng trợ lý': 'How to use the assistant',
   'Chọn thao tác': 'Choose an action',
-  'Chọn loại địa điểm và phạm vi, rồi bấm Tìm. Kết quả lấy từ dữ liệu OpenStreetMap.':
-    'Choose a place type and area, then select Search. Results use OpenStreetMap data.',
+  'Chọn loại địa điểm và phạm vi, rồi bấm Tìm. Kết quả lấy từ dữ liệu VietMap.':
+    'Choose a place type and area, then select Search. Results use VietMap data.',
   'Phạm vi tìm kiếm': 'Search area',
   'Quanh vị trí chọn': 'Near selected location',
   'Dọc tuyến đang đi': 'Along current route',
@@ -347,7 +349,6 @@ export const en: Record<string, string> = {
   'Hủy tìm kiếm': 'Cancel search',
   'Xóa ngữ cảnh trao đổi': 'Clear conversation context',
   'Xem trên bản đồ': 'View on map',
-  'Nguồn OSM': 'OSM source',
   'Ghé điểm này': 'Add this stop',
   'Nguồn dữ liệu và giới hạn': 'Data sources and limitations',
   'Sắp xếp': 'Sort',
@@ -801,8 +802,8 @@ export const en: Record<string, string> = {
     'Could not calculate a route through the stops. Try again later.',
   'Chỉ khảo sát tối đa 4 địa điểm gần hình học tuyến trong bán kính 1,5 km; không bảo đảm tối ưu trên toàn bộ địa điểm.':
     'We check up to four places within 1.5 km of the route geometry; this does not guarantee the best choice among all places.',
-  'Dữ liệu OpenStreetMap có thể thiếu hoặc cũ. Giờ mở cửa và lối vào chưa được xác minh; thời gian dự kiến chưa gồm lúc ghé.':
-    'OpenStreetMap data may be incomplete or outdated. Opening hours and entrances are unverified; estimated travel time does not include a stop.',
+  'Dữ liệu VietMap có thể thiếu hoặc cũ. Giờ mở cửa và lối vào chưa được xác minh; thời gian dự kiến chưa gồm lúc ghé.':
+    'VietMap data may be incomplete or outdated. Opening hours and entrances are unverified; estimated travel time does not include a stop.',
   'Chưa tính được tuyến qua {count} địa điểm; kết quả có thể chưa đầy đủ.':
     'Could not calculate routes through {count} places; results may be incomplete.',
   'Chưa xác minh trạng thái đang mở cửa.': 'Opening status has not been verified.',
@@ -815,8 +816,8 @@ export const en: Record<string, string> = {
     'Choose a location or use the map center to search nearby.',
   'Hãy tính tuyến hai điểm trước, hoặc chọn tìm quanh vị trí trên bản đồ.':
     'Calculate a route between two points first, or search near a location on the map.',
-  'Khoảng cách hiển thị là đường thẳng, chưa phải quãng đường lái xe. Dữ liệu OSM có thể thiếu hoặc cũ; chưa xác minh giờ mở cửa/lối vào.':
-    'Distances are straight-line estimates, not driving distances. OSM data may be incomplete or outdated; opening hours and entrances are unverified.',
+  'Khoảng cách hiển thị là đường thẳng, chưa phải quãng đường lái xe. Dữ liệu VietMap có thể thiếu hoặc cũ; chưa xác minh giờ mở cửa/lối vào.':
+    'Distances are straight-line estimates, not driving distances. VietMap data may be incomplete or outdated; opening hours and entrances are unverified.',
   'Vị trí này chưa được hỗ trợ. Hãy chọn lại trên bản đồ.':
     'This location is not supported. Choose another point on the map.',
   'Điểm đi và điểm đến cần cách nhau ít nhất 20 m.':
@@ -939,9 +940,8 @@ export const en: Record<string, string> = {
   'Trường hợp khẩn cấp, hãy gọi 115.': 'In an emergency, call 115.',
   'Mở chỉ đường': 'Open directions',
   Không: 'No',
-  'Dữ liệu OpenStreetMap, chưa xác minh giờ mở cửa.': 'OpenStreetMap data; opening hours are not verified.',
-  'Không thấy điểm nào trong bán kính 5 km theo dữ liệu OpenStreetMap.':
-    'OpenStreetMap data shows nothing within 5 km.',
+  'Dữ liệu VietMap, chưa xác minh giờ mở cửa.': 'VietMap data; opening hours are not verified.',
+  'Không thấy điểm nào trong bán kính 5 km theo dữ liệu VietMap.': 'VietMap data shows nothing within 5 km.',
   'Bạn phải quay đầu': 'You need to turn around',
   'Phải quay đầu sau khoảng {distance}': 'U-turn in about {distance}',
   'Điểm này ở hướng ngược lại. Chỉ quay đầu ở nơi được phép; nếu phải đi tiếp để tìm chỗ quay, quãng đường sẽ dài hơn số trên.':

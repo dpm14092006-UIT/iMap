@@ -30,7 +30,7 @@ Monorepo `RouteTwin_OOP_Starter`: `apps/web` (React 19 + Vite + Tailwind), `apps
 | Tối ưu nhiều điểm | VIETMAP Matrix v4 | `.../optimization/infrastructure/providers/VietmapMatrixProvider.ts` | Giữ nguyên |
 | Geocoding, autocomplete, reverse | VIETMAP Autocomplete/Place v4 | `.../places/infrastructure/providers/VietmapPlaceSearchProvider.ts` | Kết quả tìm kiếm cần kiểm thử tên (ROADMAP) |
 | Quanh đây / dọc tuyến | VIETMAP POI | `VietmapPoiSearchProvider.ts` | — |
-| Trợ lý địa điểm (dừng chân) | **OSM Overpass** (dữ liệu) | `.../route-stops/infrastructure/providers/OverpassStopPlaceProvider.ts` | Dùng dữ liệu OSM, không phải nền; có ghi nguồn ODbL |
+| Trợ lý địa điểm (dừng chân) | **VietMap** Autocomplete + Place v4 (01/12/2026 thay Overpass) | `.../route-stops/infrastructure/providers/VietmapStopPlaceProvider.ts` | Dùng dữ liệu OSM, không phải nền; có ghi nguồn ODbL |
 | So sánh thuật toán Dijkstra/A* | **Đồ thị OSM** từ file (`npm run osm:import`) | `.../navigation/infrastructure/osm/*` | Chỉ backend/benchmark, UI đã gỡ |
 | GPS | `navigator.geolocation` | `features/guidance/services/BrowserGpsSource.ts` | — |
 | Giao thông, báo cáo cộng đồng | Supabase (bảng + Realtime) | `SupabaseTrafficReportRepository.ts`, `features/traffic` | — |
@@ -40,4 +40,4 @@ Monorepo `RouteTwin_OOP_Starter`: `apps/web` (React 19 + Vite + Tailwind), `apps
 ## Phân loại OSM
 
 - **OSM để hiển thị bản đồ:** đã loại bỏ. Nguồn vApp dựng từ dữ liệu OSM/Overture/Wikidata nhưng có lớp chủ quyền riêng; được chủ dự án duyệt có điều kiện ngày 2026-11-26.
-- **OSM làm dữ liệu:** Overpass cho trợ lý địa điểm và file đồ thị cho benchmark. Không gây vấn đề hiển thị chủ quyền nên giữ, có ghi nguồn ODbL. Có thể thay Overpass bằng VIETMAP POI, nhưng tốn hạn mức.
+- **OSM làm dữ liệu:** chỉ còn file đồ thị cho benchmark (trợ lý địa điểm đã chuyển sang VietMap ngày 01/12/2026). Không gây vấn đề hiển thị chủ quyền nên giữ, có ghi nguồn ODbL. Có thể thay Overpass bằng VIETMAP POI, nhưng tốn hạn mức.

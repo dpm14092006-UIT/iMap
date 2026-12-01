@@ -14,7 +14,6 @@ function setup() {
         category: 'school',
         lat: 10.701,
         lng: 106.7,
-        osmUrl: 'https://www.openstreetmap.org/node/1',
         openingHours: null,
       },
       {
@@ -24,7 +23,6 @@ function setup() {
         category: 'school',
         lat: 11.7,
         lng: 106.7,
-        osmUrl: 'https://www.openstreetmap.org/node/2',
         openingHours: null,
       },
     ]),
@@ -95,6 +93,7 @@ describe('needs-based location assistant', () => {
     });
     expect(result).toMatchObject({ status: 'results', category: 'fuel' });
     expect(places.search.mock.calls[0]![0]).toBe('fuel');
+    expect(places.search.mock.calls[0]![1]).toMatchObject({ centers: [{ lat: 10.7, lng: 106.7 }] });
     const explicit = await usecase.execute({
       query: 'Find a school',
       context: ["I'm running low on fuel"],

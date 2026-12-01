@@ -1,7 +1,11 @@
 import type { StopCategory, StopPlace } from '@routetwin/shared';
-import type { StopBounds } from '../../domain/routeGeometry.js';
 
-export type { StopBounds };
+/** Vùng tìm: một hoặc vài vòng tròn cùng bán kính (quanh một điểm, hoặc các điểm mẫu dọc tuyến). */
+export type StopSearchArea = {
+  centers: readonly { lat: number; lng: number }[];
+  radiusMeters: number;
+};
+
 export interface StopPlaceProvider {
-  search(category: StopCategory, bounds: StopBounds): Promise<StopPlace[]>;
+  search(category: StopCategory, area: StopSearchArea): Promise<StopPlace[]>;
 }

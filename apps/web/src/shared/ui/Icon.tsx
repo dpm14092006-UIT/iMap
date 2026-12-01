@@ -58,6 +58,9 @@ export type IconName =
   | 'chevron-right'
   | 'arrow-left'
   | 'warning'
+  | 'toilet'
+  | 'hospital'
+  | 'parking'
   | 'volume'
   | 'volume-off';
 
@@ -143,6 +146,11 @@ const shapes: Record<IconName, string> = {
   'chevron-right': '<path d="m9 6 6 6-6 6" />',
   'arrow-left': '<path d="M19 12H5M11 6l-6 6 6 6" />',
   warning: '<path d="M12 3.5 21.5 20h-19L12 3.5Z" /><path d="M12 10v4.5M12 17.2h.01" />',
+  toilet:
+    '<circle cx="7" cy="4.5" r="1.8" /><circle cx="17" cy="4.5" r="1.8" /><path d="M5 21v-6H4l1.2-6.2A1.5 1.5 0 0 1 6.7 7.5h.6a1.5 1.5 0 0 1 1.5 1.3L10 15H9v6M15 21v-6h-.5V9a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 19.5 9v6H19v6M12 3v18" />',
+  hospital: '<rect x="3.5" y="3.5" width="17" height="17" rx="3" /><path d="M9 7.5v9M15 7.5v9M9 12h6" />',
+  parking:
+    '<rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5" />',
 };
 
 export function Icon({ name, size = 20, ...props }: IconProps) {

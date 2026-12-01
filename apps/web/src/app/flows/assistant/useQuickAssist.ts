@@ -200,7 +200,7 @@ export function useQuickAssist({
       const fallback = candidates[0];
       const chosen = best ?? fallback;
       if (!chosen) {
-        fail('Không thấy điểm nào trong bán kính 5 km theo dữ liệu OpenStreetMap.');
+        fail('Không thấy điểm nào trong bán kính 5 km theo dữ liệu VietMap.');
         return;
       }
       const plan = best?.route ?? null;

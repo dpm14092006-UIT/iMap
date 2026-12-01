@@ -7,8 +7,7 @@ import {
 import type { StopIntentParser } from '../ports/StopIntentParser.js';
 import type { StopPlaceProvider } from '../ports/StopPlaceProvider.js';
 import type { FindRouteStopsUseCase } from './FindRouteStopsUseCase.js';
-import { distanceMeters, routeBounds } from '../../domain/routeGeometry.js';
-import { AppError } from '../../../../shared/errors/AppError.js';
+import { distanceMeters } from '../../domain/routeGeometry.js';
 export class ExplorePlacesUseCase {
   constructor(
     private readonly parser: StopIntentParser,
@@ -77,10 +76,7 @@ export class ExplorePlacesUseCase {
       };
     const radiusMeters = request.radiusMeters ?? intent.nearbyRadiusMeters ?? 2000;
     const center: [number, number] = [request.center.lng, request.center.lat];
-    const bounds = routeBounds([center], radiusMeters);
-    if (bounds.south < -90 || bounds.north > 90 || bounds.west < -180 || bounds.east > 180)
-      throw new AppError(422, 'PLACE_AREA_LIMIT', 'Vị trí này chưa được hỗ trợ. Hãy chọn lại trên bản đồ.');
-    const found = await this.places.search(category, bounds);
+    const found = await this.places.search(category, { centers: [request.center], radiusMeters });
     const seen = new Set<string>();
     const places = found
       .flatMap((place) => {
@@ -99,7 +95,7 @@ export class ExplorePlacesUseCase {
       places,
       radiusMeters,
       warnings: [
-        'Khoảng cách hiển thị là đường thẳng, chưa phải quãng đường lái xe. Dữ liệu OSM có thể thiếu hoặc cũ; chưa xác minh giờ mở cửa/lối vào.',
+        'Khoảng cách hiển thị là đường thẳng, chưa phải quãng đường lái xe. Dữ liệu VietMap có thể thiếu hoặc cũ; chưa xác minh giờ mở cửa/lối vào.',
         ...warnings,
       ],
       searchedAt: new Date().toISOString(),

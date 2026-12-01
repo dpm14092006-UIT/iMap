@@ -54,7 +54,7 @@ export function PlaceAssistantPanel(props: PlaceAssistantPanelProps) {
       </div>
       <p className="mb-3 text-[11px] leading-5 text-content-subtle">
         {inputMode === 'actions'
-          ? t('Chọn loại địa điểm và phạm vi, rồi bấm Tìm. Kết quả lấy từ dữ liệu OpenStreetMap.')
+          ? t('Chọn loại địa điểm và phạm vi, rồi bấm Tìm. Kết quả lấy từ dữ liệu VietMap.')
           : t('Nhập nhu cầu rồi bấm Tìm. Trợ lý sẽ hỏi lại nếu yêu cầu chưa rõ.')}
       </p>
       <div

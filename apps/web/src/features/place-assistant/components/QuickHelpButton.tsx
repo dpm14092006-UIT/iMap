@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useI18n } from '../../../shared/i18n/I18nProvider';
 import { Icon } from '../../../shared/ui/Icon';
 import { Popover } from '../../../shared/ui/Popover';
-import { quickNeeds, type QuickNeed } from '../domain/quickNeeds';
+import { needTone, quickNeeds, type QuickNeed } from '../domain/quickNeeds';
 
 /** Nút tròn nhỏ ở góc bản đồ: bấm mở danh sách nhu cầu, chọn một cái là tìm ngay. */
 export function QuickHelpButton({
@@ -56,9 +56,12 @@ export function QuickHelpButton({
             }}
             className="flex min-h-11 items-center gap-2 rounded-xl bg-surface-muted px-2 text-left text-[12px] font-semibold leading-4 text-content transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 active:scale-95 dark:hover:bg-white/10 dark:focus-visible:ring-indigo-400/40"
           >
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-600 text-white">
-              <Icon name={need.icon} size={15} />
-            </span>
+            <Icon
+              name={need.icon}
+              size={22}
+              strokeWidth={2.2}
+              className={`shrink-0 ${needTone(need.category).icon}`}
+            />
             {t(need.label)}
           </button>
         ))}

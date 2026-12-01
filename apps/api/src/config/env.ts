@@ -6,7 +6,6 @@ const optionalValue = z.preprocess(emptyToUndefined, z.string().trim().optional(
 const envSchema = z.object({
   API_PORT: z.coerce.number().int().positive().default(4000),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
-  OVERPASS_API_URL: z.string().url().default('https://overpass-api.de/api/interpreter'),
   STOP_AI_PROVIDER: z.enum(['off', 'gemini']).default('off'),
   STOP_AI_MODEL: optionalValue,
   GEMINI_API_KEY: optionalValue,

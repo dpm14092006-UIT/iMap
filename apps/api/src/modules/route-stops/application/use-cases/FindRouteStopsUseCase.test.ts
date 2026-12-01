@@ -29,7 +29,6 @@ function place(id: string, lat = 10.701, lng = 106.75): StopPlace {
     lat,
     lng,
     category: 'fuel',
-    osmUrl: 'https://www.openstreetmap.org/node/1',
     openingHours: null,
   };
 }
@@ -69,6 +68,12 @@ describe('find verified stops along a route', () => {
     calculate.mockResolvedValueOnce(base).mockResolvedValueOnce({ ...base, durationSeconds: 1001 });
     const result = await usecase.execute({ ...request, category: 'cafe', maxExtraDurationSeconds: 0 });
     expect(search.mock.calls[0]![0]).toBe('cafe');
+    // Tìm quanh các điểm mẫu dọc tuyến (gồm hai đầu), mỗi vòng bằng hành lang 1,5 km.
+    const area = search.mock.calls[0]![1];
+    expect(area.radiusMeters).toBe(1500);
+    expect(area.centers.length).toBeGreaterThanOrEqual(2);
+    expect(area.centers[0]).toEqual({ lat: 10.7, lng: 106.7 });
+    expect(area.centers.at(-1)).toEqual({ lat: 10.7, lng: 106.8 });
     expect(result.candidates).toHaveLength(0);
     expect(result.interpretation.maxExtraDurationSeconds).toBe(0);
   });

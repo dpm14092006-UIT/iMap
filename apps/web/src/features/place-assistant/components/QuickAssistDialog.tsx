@@ -8,6 +8,8 @@ import type { TurnAround } from '../domain/turnAround';
 
 type Props = {
   icon: IconName;
+  /** Lớp màu nền + chữ của vòng biểu tượng (màu riêng theo loại địa điểm). */
+  badgeClassName?: string;
   needLabel: string;
   /** Nội dung theo trạng thái: đang tìm, đã thấy, hoặc lỗi. */
   view:
@@ -39,6 +41,7 @@ const bigButton = 'min-h-14 w-full rounded-2xl text-base font-bold';
 /** Thông báo lớn phủ màn hình: chỉ có thông tin và hai lựa chọn, đọc được trong một cái liếc. */
 export function QuickAssistDialog({
   icon,
+  badgeClassName = 'bg-brand-600 text-white',
   needLabel,
   view,
   typed,
@@ -96,7 +99,7 @@ export function QuickAssistDialog({
         onKeyDown={onKeyDown}
         className="w-full max-w-sm rounded-3xl bg-surface p-6 text-center text-content shadow-2xl focus:outline-none"
       >
-        <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-600 text-white">
+        <div className={`mx-auto grid h-16 w-16 place-items-center rounded-full ${badgeClassName}`}>
           <Icon name={icon} size={30} />
         </div>
         <p className="mt-3 text-sm font-semibold text-content-muted">{t(needLabel)}</p>
@@ -196,7 +199,7 @@ export function QuickAssistDialog({
               {view.comparisonComplete
                 ? t('Đã so quãng đường thật của {count} điểm.', { count: view.comparedCount })
                 : t('Chưa so được hết các điểm xung quanh, có thể còn điểm gần hơn.')}{' '}
-              {t('Dữ liệu OpenStreetMap, chưa xác minh giờ mở cửa.')}
+              {t('Dữ liệu VietMap, chưa xác minh giờ mở cửa.')}
             </p>
           </>
         ) : view.status === 'clarify' ? (

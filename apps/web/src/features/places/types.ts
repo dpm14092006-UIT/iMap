@@ -1,7 +1,7 @@
 /**
  * Nguồn gốc của một địa điểm, dùng để hiển thị nhãn phù hợp trên UI.
  * - popular: địa điểm gợi ý có sẵn trong app (xem data/popularPlaces.ts)
- * - osm:     địa điểm từ trợ lý địa điểm (dữ liệu OpenStreetMap qua Overpass)
+ * - osm:     giá trị cũ (trợ lý địa điểm trước đây); chỉ còn để đọc lịch sử đã lưu
  * - vietmap: kết quả tìm kiếm VietMap
  * - map:     điểm người dùng chọn trực tiếp trên bản đồ
  * - gps:     vị trí hiện tại lấy từ GPS của thiết bị

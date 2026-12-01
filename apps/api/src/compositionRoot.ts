@@ -6,7 +6,7 @@ import { OptimizationController } from './modules/optimization/presentation/Opti
 import { ExplorePlacesUseCase } from './modules/route-stops/application/use-cases/ExplorePlacesUseCase.js';
 import { RouteStopsController } from './modules/route-stops/presentation/RouteStopsController.js';
 import { FindRouteStopsUseCase } from './modules/route-stops/application/use-cases/FindRouteStopsUseCase.js';
-import { OverpassStopPlaceProvider } from './modules/route-stops/infrastructure/providers/OverpassStopPlaceProvider.js';
+import { VietmapStopPlaceProvider } from './modules/route-stops/infrastructure/providers/VietmapStopPlaceProvider.js';
 import { AiStopIntentParser } from './modules/route-stops/infrastructure/providers/AiStopIntentParser.js';
 import { SupabaseTrafficReportRepository } from './modules/traffic/infrastructure/repositories/SupabaseTrafficReportRepository.js';
 import { CreateTrafficReportUseCase } from './modules/traffic/application/use-cases/CreateTrafficReportUseCase.js';
@@ -117,7 +117,7 @@ export function createContainer() {
   const routeController = new RouteController(new CalculateRouteUseCase(routeProvider), compareRoutes);
   // Dynamic Rerouting: dùng tuyến thay thế của VietMap / điểm vòng để tránh sự cố.
   const rerouteController = new RerouteController(new RerouteUseCase(routeProvider));
-  const stopPlaces = new OverpassStopPlaceProvider(env.OVERPASS_API_URL);
+  const stopPlaces = new VietmapStopPlaceProvider(poiProvider);
   const stopParser = new AiStopIntentParser({
     provider: env.STOP_AI_PROVIDER,
     model: env.STOP_AI_MODEL,

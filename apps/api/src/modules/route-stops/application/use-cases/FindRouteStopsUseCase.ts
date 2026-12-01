@@ -11,6 +11,7 @@ import { AppError } from '../../../../shared/errors/AppError.js';
 import type { StopIntentParser } from '../ports/StopIntentParser.js';
 import type { StopPlaceProvider } from '../ports/StopPlaceProvider.js';
 import { distanceMeters, projectOnRoute, routeBounds } from '../../domain/routeGeometry.js';
+import { sampleAlongPath } from '../../../places/domain/poiGeometry.js';
 const CORRIDOR_METERS = 1500;
 const MAX_ROUTED_CANDIDATES = 4;
 const criticalRouteCodes = new Set([
@@ -63,7 +64,11 @@ export class FindRouteStopsUseCase {
         'STOP_SEARCH_AREA_LIMIT',
         'Tuyến trải trên khu vực quá rộng. Hãy chọn một chặng ngắn hơn.',
       );
-    const found = await this.places.search(category as StopCategory, bounds);
+    const path = baseline.coordinates.map(([lng, lat]) => [lat, lng] as const);
+    const found = await this.places.search(category as StopCategory, {
+      centers: sampleAlongPath(path, CORRIDOR_METERS),
+      radiusMeters: CORRIDOR_METERS,
+    });
     const seen = new Set<string>();
     const shortlist = found
       .flatMap((place) => {
@@ -120,7 +125,7 @@ export class FindRouteStopsUseCase {
     );
     const warnings = [
       'Chỉ khảo sát tối đa 4 địa điểm gần hình học tuyến trong bán kính 1,5 km; không bảo đảm tối ưu trên toàn bộ địa điểm.',
-      'Dữ liệu OpenStreetMap có thể thiếu hoặc cũ. Giờ mở cửa và lối vào chưa được xác minh; thời gian dự kiến chưa gồm lúc ghé.',
+      'Dữ liệu VietMap có thể thiếu hoặc cũ. Giờ mở cửa và lối vào chưa được xác minh; thời gian dự kiến chưa gồm lúc ghé.',
       ...intent.unsupportedRequirements,
     ];
     if (interpretation.warning) warnings.push(interpretation.warning);

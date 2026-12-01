@@ -44,7 +44,6 @@ async function start() {
           category: 'fuel',
           lat: 10.701,
           lng: 106.75,
-          osmUrl: 'https://www.openstreetmap.org/node/1',
           openingHours: null,
         },
       ],
