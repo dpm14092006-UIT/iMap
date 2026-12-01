@@ -24,11 +24,26 @@ type LayerSwitcherProps = {
 };
 
 const baseOptions = [
-  { id: 'auto', label: 'Tự động theo giờ', icon: 'compass' },
-  { id: 'street', label: 'Đường phố', icon: 'road' },
-  { id: 'dark', label: 'Tối', icon: 'moon' },
-  { id: 'satellite', label: 'Vệ tinh', icon: 'layers' },
-  { id: 'admin', label: 'Hành chính', icon: 'globe' },
+  {
+    id: 'auto',
+    label: 'Tự động theo giờ',
+    icon: 'compass',
+    iconClass: 'text-blue-600 dark:text-blue-400',
+  },
+  {
+    id: 'street',
+    label: 'Đường phố',
+    icon: 'road',
+    iconClass: 'text-emerald-600 dark:text-emerald-400',
+  },
+  { id: 'dark', label: 'Tối', icon: 'moon', iconClass: 'text-indigo-600 dark:text-indigo-300' },
+  {
+    id: 'satellite',
+    label: 'Vệ tinh',
+    icon: 'layers',
+    iconClass: 'text-violet-600 dark:text-violet-400',
+  },
+  { id: 'admin', label: 'Hành chính', icon: 'globe', iconClass: 'text-cyan-700 dark:text-cyan-300' },
 ] as const;
 
 /** Chiều rộng menu (khớp lớp `w-[280px]`). */
@@ -186,7 +201,7 @@ export function LayerSwitcher({
               onClick={() => onLayerChange(option.id)}
               className={`ui-button ui-button-secondary min-h-11 !gap-1 px-2 last:col-span-2 ${selected ? 'border-focus text-primary' : ''}`}
             >
-              <Icon name={option.icon} size={15} />
+              <Icon name={option.icon} size={15} className={option.iconClass} />
               {t(option.label)}
             </button>
           );
