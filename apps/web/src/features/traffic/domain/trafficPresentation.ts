@@ -68,13 +68,44 @@ export const incidentOptions: {
   id: IncidentKind;
   label: string;
   icon: 'traffic' | 'car' | 'road' | 'globe' | 'close-circle' | 'layers';
+  iconClass: string;
 }[] = [
-  { id: 'traffic_jam', label: incidentLabels.traffic_jam, icon: 'traffic' },
-  { id: 'accident', label: incidentLabels.accident, icon: 'car' },
-  { id: 'construction', label: incidentLabels.construction, icon: 'road' },
-  { id: 'flood', label: incidentLabels.flood, icon: 'globe' },
-  { id: 'road_closure', label: incidentLabels.road_closure, icon: 'close-circle' },
-  { id: 'obstacle', label: incidentLabels.obstacle, icon: 'layers' },
+  {
+    id: 'traffic_jam',
+    label: incidentLabels.traffic_jam,
+    icon: 'traffic',
+    iconClass: 'text-amber-700 dark:text-amber-300',
+  },
+  {
+    id: 'accident',
+    label: incidentLabels.accident,
+    icon: 'car',
+    iconClass: 'text-rose-700 dark:text-rose-300',
+  },
+  {
+    id: 'construction',
+    label: incidentLabels.construction,
+    icon: 'road',
+    iconClass: 'text-orange-700 dark:text-orange-300',
+  },
+  {
+    id: 'flood',
+    label: incidentLabels.flood,
+    icon: 'globe',
+    iconClass: 'text-sky-700 dark:text-sky-300',
+  },
+  {
+    id: 'road_closure',
+    label: incidentLabels.road_closure,
+    icon: 'close-circle',
+    iconClass: 'text-red-700 dark:text-red-300',
+  },
+  {
+    id: 'obstacle',
+    label: incidentLabels.obstacle,
+    icon: 'layers',
+    iconClass: 'text-violet-700 dark:text-violet-300',
+  },
 ];
 export const confidenceLabels: Record<TrafficImageAnalysisDto['confidence'], string> = {
   high: 'cao',

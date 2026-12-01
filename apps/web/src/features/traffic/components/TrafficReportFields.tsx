@@ -30,7 +30,11 @@ export function TrafficReportFields({ selectedPoint, form }: Props) {
             onClick={() => setType(item.id)}
             className={`flex min-h-[60px] flex-col items-center justify-center gap-1.5 rounded-xl border text-[11px] font-semibold transition ${type === item.id ? 'border-brand-200 dark:border-indigo-300/25 bg-brand-50 dark:bg-indigo-400/10 text-brand-700 dark:text-indigo-300' : 'border-line bg-surface text-content-muted hover:border-slate-300 dark:hover:border-white/20'}`}
           >
-            <Icon name={item.icon} size={17} />
+            <Icon
+              name={item.icon}
+              size={17}
+              className={type === item.id ? 'text-brand-700 dark:text-indigo-300' : item.iconClass}
+            />
             {t(item.label)}
           </button>
         ))}
