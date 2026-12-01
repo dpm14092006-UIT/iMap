@@ -63,6 +63,14 @@ main {
   outline: 2px solid rgb(var(--focus));
   outline-offset: 2px;
 }
+/* Hàng chip Khám phá ngay dưới thanh trên cùng (desktop: dưới ô tìm kiếm; mobile: dưới logo và menu). */
+.imap-explore-strip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 0;
+}
 .imap-quick-search {
   position: fixed;
   right: 12px;
@@ -88,6 +96,10 @@ main {
     position: static;
     flex: 1;
     min-width: 0;
+  }
+  /* Bảng bên đang mở thì nó che đuôi hàng chip: ẩn tạm, đóng bảng là hiện lại. */
+  main[data-panel-open='true'] .imap-explore-strip {
+    display: none;
   }
   main[data-panel-open='true'] > [data-map-controls] {
     right: min(430px, 55vw);
