@@ -31,6 +31,8 @@ type SheetPanelProps = {
   footer?: ReactNode;
   /** Panel đang ẩn nhưng vẫn giữ trạng thái (không nhận phím Esc, không chiếm chỗ). */
   hidden?: boolean;
+  /** Vị trí panel trên desktop; mobile vẫn hiển thị dưới dạng bottom sheet. */
+  desktopSide?: 'left' | 'right';
   children: ReactNode;
 };
 
@@ -46,6 +48,7 @@ export function SheetPanel({
   onBack,
   footer,
   hidden = false,
+  desktopSide = 'right',
   children,
 }: SheetPanelProps) {
   const { t } = useI18n();
@@ -78,8 +81,9 @@ export function SheetPanel({
     }
     const measure = () => {
       const next = {
-        left: 0,
-        right: isMobile ? 0 : parent.clientWidth - element.offsetLeft,
+        left: !isMobile && desktopSide === 'left' ? element.offsetLeft + element.offsetWidth : 0,
+        right:
+          isMobile || desktopSide === 'left' ? 0 : parent.clientWidth - element.offsetLeft,
         bottom: parent.clientHeight - element.offsetTop,
       };
       setInset((current) =>
@@ -96,7 +100,7 @@ export function SheetPanel({
     observer.observe(element);
     observer.observe(parent);
     return () => observer.disconnect();
-  }, [hidden, isMobile]);
+  }, [hidden, isMobile, desktopSide]);
   useEffect(() => {
     setSheet({
       height: reportedHeight,
@@ -175,7 +179,7 @@ export function SheetPanel({
       aria-label={t(title)}
       style={isMobile ? { height: reportedHeight ?? undefined } : undefined}
       hidden={hidden}
-      className={`${hidden ? 'hidden' : 'flex'} absolute z-30 flex-col overflow-hidden border border-line bg-surface text-content shadow-glass dark:shadow-glass-dark max-md:inset-x-0 max-md:bottom-[var(--tab-h)] max-md:animate-sheet-up max-md:rounded-t-[20px] ${dragHeight === null ? 'max-md:transition-[height] max-md:duration-200' : ''} md:bottom-3 md:right-3 md:top-[var(--sheet-top-inset)] md:w-[360px] md:animate-fade-in md:rounded-2xl lg:w-[400px]`}
+      className={`${hidden ? 'hidden' : 'flex'} absolute z-30 flex-col overflow-hidden border border-line bg-surface text-content shadow-glass dark:shadow-glass-dark max-md:inset-x-0 max-md:bottom-[var(--tab-h)] max-md:animate-sheet-up max-md:rounded-t-[20px] ${dragHeight === null ? 'max-md:transition-[height] max-md:duration-200' : ''} md:bottom-3 ${desktopSide === 'left' ? 'md:left-3 md:right-auto' : 'md:right-3'} md:top-[var(--sheet-top-inset)] md:w-[360px] md:animate-fade-in md:rounded-2xl lg:w-[400px]`}
     >
       <header
         className="shrink-0 touch-none select-none border-b border-black/5 dark:border-white/10 max-md:cursor-grab"

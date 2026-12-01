@@ -84,16 +84,35 @@ export function RouteComparisonPanel({
   }
 
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
-  const signedNumber = new Intl.NumberFormat(language, {
-    maximumFractionDigits: 2,
-    signDisplay: 'exceptZero',
-  });
   const chosen = snapshot.routes.find(({ id }) => id === result?.recommendedId);
   const preference = result?.preference;
   const compactButton =
     'rounded-full border border-slate-200 px-3 py-2 font-semibold enabled:hover:bg-brand-50 disabled:opacity-50 dark:border-white/15 dark:enabled:hover:bg-white/10';
-  const unit = (id: RouteComparisonResult['evidence'][number]['id']) =>
-    t(id === 'duration' ? 'phút' : id === 'distance' ? 'km' : 'lần rẽ');
+  const describeDelta = (id: RouteComparisonResult['evidence'][number]['id'], delta: number) => {
+    if (delta === 0) {
+      return t(
+        id === 'duration'
+          ? 'mất thời gian tương đương'
+          : id === 'distance'
+            ? 'có quãng đường tương đương'
+            : 'có số lần rẽ tương đương',
+      );
+    }
+    const value = number.format(Math.abs(delta / (id === 'duration' ? 60 : id === 'distance' ? 1000 : 1)));
+    const phrase =
+      id === 'duration'
+        ? delta > 0
+          ? 'chậm hơn {value} phút'
+          : 'nhanh hơn {value} phút'
+        : id === 'distance'
+          ? delta > 0
+            ? 'xa hơn {value} km'
+            : 'ngắn hơn {value} km'
+          : delta > 0
+            ? 'nhiều hơn {value} lần rẽ'
+            : 'ít hơn {value} lần rẽ';
+    return t(phrase, { value });
+  };
 
   return (
     <details className="mb-3 rounded-2xl border border-slate-200 bg-white/60 px-3 py-2 text-xs dark:border-white/15 dark:bg-white/5">
@@ -196,24 +215,16 @@ export function RouteComparisonPanel({
               )}
               {result.evidence.length > 0 && result.recommendedId !== result.baselineId && (
                 <p>
-                  {t('So với tuyến nhanh nhất {route}', { route: result.baselineId })}
-                  {result.evidence
-                    .map(
-                      ({ id, delta }) =>
-                        signedNumber.format(delta / (id === 'duration' ? 60 : id === 'distance' ? 1000 : 1)) +
-                        ' ' +
-                        unit(id),
-                    )
-                    .join(' · ')}
+                  {t('So với tuyến nhanh nhất {route}, tuyến này', { route: result.baselineId })}{' '}
+                  {result.evidence.map(({ id, delta }, index) => (
+                    <span key={id}>
+                      {index === result.evidence.length - 1 && index > 0 ? ` ${t('và')} ` : index > 0 ? ', ' : ''}
+                      {describeDelta(id, delta)}
+                    </span>
+                  ))}
+                  .
                 </p>
               )}
-              <p className="text-content-muted">
-                {t(
-                  result.source === 'ai'
-                    ? 'AI đọc ưu tiên. Số liệu từ VietMap.'
-                    : 'So sánh theo quy tắc. Số liệu từ VietMap.',
-                )}
-              </p>
               {chosen && !isNavigating && chosen.planId !== selectedId && (
                 <button type="button" className={compactButton} onClick={() => onChoose(chosen.planId)}>
                   {t('Chọn tuyến {route}', { route: chosen.id })}

@@ -49,6 +49,7 @@ export function RoutePanel({
       icon="directions"
       onClose={onClose}
       footer={footer}
+      desktopSide="left"
     >
       <TravelModeTabs vehicle={vehicle} durations={durations} onSelect={directions.setVehicle} />
 

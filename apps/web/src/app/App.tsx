@@ -572,7 +572,7 @@ export function App() {
         ))}
 
       {activePanel === 'directions' && (
-        <Suspense fallback={<PanelFallback label={t('Đang mở chỉ đường…')} />}>
+        <Suspense fallback={<PanelFallback label={t('Đang mở chỉ đường…')} desktopSide="left" />}>
           <RoutePanel
             getSearchFocus={getMapCenter}
             directions={directions}
