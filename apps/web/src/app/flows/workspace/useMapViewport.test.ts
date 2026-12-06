@@ -21,6 +21,19 @@ describe('map viewport timers', () => {
     expect(flyTo).not.toHaveBeenCalled();
   });
 
+  it('focuses the shared point when the map attaches after the fallback timer', async () => {
+    vi.useFakeTimers();
+    const controller: { current: MapController | null } = { current: null };
+    const { result } = renderHook(() => useMapViewport(controller, false));
+    const point = { lat: 15.38, lng: 109.12 };
+    act(() => result.current.focusAfterPanel(point));
+    await act(async () => vi.advanceTimersByTimeAsync(800));
+    const flyTo = vi.fn();
+    controller.current = { flyTo, setFitInsets: vi.fn() } as unknown as MapController;
+    act(() => result.current.handleMapReady());
+    expect(flyTo).toHaveBeenCalledExactlyOnceWith(point, undefined);
+  });
+
   it('restarts the fallback delay for the latest point instead of letting the previous timer fire it early', async () => {
     vi.useFakeTimers();
     const flyTo = vi.fn();

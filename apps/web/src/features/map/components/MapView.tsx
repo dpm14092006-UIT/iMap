@@ -26,6 +26,8 @@ type MapViewProps = {
   pois: Poi[];
   highlightedPoiId: string | null;
   controllerRef: MutableRefObject<MapController | null>;
+  /** Bản đồ vừa gắn xong (MapLibre tải bất đồng bộ, có thể chậm). */
+  onReady?: () => void;
   onMapClick: (point: LatLng) => void;
   onBoundsChange: (bounds: TrafficReportBounds) => void;
   onSelectRoute: (routeId: string) => void;
@@ -53,6 +55,7 @@ export function MapView({
   pois,
   highlightedPoiId,
   controllerRef,
+  onReady,
   onMapClick,
   onBoundsChange,
   onSelectRoute,
@@ -66,8 +69,9 @@ export function MapView({
   // Tăng mỗi khi bản đồ sẵn sàng (MapLibre tạo bất đồng bộ) để lần vẽ đầu tiên không bị bỏ lỡ.
   const [ready, setReady] = useState(0);
   // Giữ handler mới nhất trong ref để không phải tạo lại bản đồ khi callback đổi.
-  const handlersRef = useRef({ onMapClick, onBoundsChange, onSelectRoute, onPoiClick, onCameraChange });
-  handlersRef.current = { onMapClick, onBoundsChange, onSelectRoute, onPoiClick, onCameraChange };
+  const callbacks = { onReady, onMapClick, onBoundsChange, onSelectRoute, onPoiClick, onCameraChange };
+  const handlersRef = useRef(callbacks);
+  handlersRef.current = callbacks;
 
   // Tạo bản đồ khi mount, hủy khi unmount. MapLibre GL (WebGL) tải riêng để giao diện hiện trước.
   useEffect(() => {
@@ -93,6 +97,7 @@ export function MapView({
       resizeObserver = new ResizeObserver(() => created.invalidateSize());
       resizeObserver.observe(container);
       setReady((count) => count + 1);
+      handlersRef.current.onReady?.();
     };
     void import('../services/MaplibreMapController').then(({ MaplibreMapController }) =>
       attach(new MaplibreMapController(container, handlers)),

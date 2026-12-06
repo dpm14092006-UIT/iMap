@@ -153,6 +153,11 @@ describe('place links and address bar', () => {
     expect(parsePlaceShareLink('?place=10.77,106.69,')?.name).toBe('Địa điểm');
   });
 
+  it('mở điểm ở Trường Sa ngoài vùng chỉ đường, vẫn từ chối tuyến tới đó', () => {
+    expect(parsePlaceShareLink('?place=11.429,114.331,Song Tử Tây')).toMatchObject({ name: 'Song Tử Tây' });
+    expect(parseRouteShareLink('?from=10.77,106.69&to=11.429,114.331')).toBeNull();
+  });
+
   it('thanh địa chỉ: tuyến → tham số tuyến, địa điểm → ?place=, không xem gì → bỏ tham số của iMap', () => {
     const base = 'https://imap.example/map?utm_source=zalo&place=1,1,old';
     const route = addressBarUrl(

@@ -127,6 +127,33 @@ describe('traffic fetch budget while following GPS', () => {
     expect(result.current.reports).toEqual([]);
   });
 
+  it('shares the initial list request with realtime subscription and reloads on reconnect', async () => {
+    const pending = deferred<TrafficReportDto[]>();
+    vi.mocked(trafficApi.list).mockReturnValueOnce(pending.promise).mockResolvedValue([]);
+    let notify!: (status: string) => void;
+    const channel = {
+      on: vi.fn(() => channel),
+      subscribe: vi.fn((onStatus: typeof notify) => {
+        notify = onStatus;
+        return channel;
+      }),
+    };
+    vi.mocked(getSupabaseClient).mockResolvedValue({
+      channel: () => channel,
+      removeChannel: vi.fn(),
+    } as unknown as Awaited<ReturnType<typeof getSupabaseClient>>);
+    renderHook(() => useTrafficReports(null, null, bounds, true));
+    await tick();
+
+    act(() => notify('SUBSCRIBED'));
+    expect(trafficApi.list).toHaveBeenCalledOnce();
+    await act(async () => pending.resolve([]));
+
+    act(() => notify('SUBSCRIBED'));
+    await tick();
+    expect(trafficApi.list).toHaveBeenCalledTimes(2);
+  });
+
   it('realtime alerts remain immediate while a burst causes only one list refresh', async () => {
     let broadcast!: (event: { payload: unknown }) => void;
     const channel = {

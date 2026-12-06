@@ -1,4 +1,5 @@
 import { isInVietmapCoverage } from '@routetwin/shared';
+import { VIETNAM_TERRITORY_EXTENT } from '../../map/domain/vietnamTerritory';
 import { formatCoordinates } from '../../places/domain/pointPlace';
 import type { Place } from '../../places/types';
 import type { RouteObjective, TransportMode } from '../types';
@@ -49,8 +50,12 @@ function decodePoint(value: string | null, role: PointRole, index = 0): Place | 
   const lat = Number(rawLat);
   const lng = Number(rawLng);
   const point = { lat, lng };
-  // Ngoài vùng VietMap thì không tính được tuyến: bỏ cả link thay vì tự gọi API rồi báo lỗi.
-  if (!isInVietmapCoverage(point)) return null;
+  // Place links also cover islands outside the routing provider's service area.
+  if (role === 'place') {
+    const { south, west, north, east } = VIETNAM_TERRITORY_EXTENT;
+    if (!isInVietmapCoverage(point) && !(lat >= south && lat <= north && lng >= west && lng <= east))
+      return null;
+  } else if (!isInVietmapCoverage(point)) return null;
   return {
     id: `shared-${role}${role === 'via' ? `-${index}` : ''}-${lat.toFixed(6)}-${lng.toFixed(6)}`,
     name: sanitizeSharedName(nameParts.join(',')) || defaultNames[role],
