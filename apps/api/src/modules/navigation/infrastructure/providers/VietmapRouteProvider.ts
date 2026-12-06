@@ -183,7 +183,13 @@ export class VietmapRouteProvider implements RouteProvider, AlternativeRouteProv
       if (parsed.data.code === 'OVER_DAILY_LIMIT') {
         throw new AppError(429, 'ROUTE_PROVIDER_QUOTA', 'VietMap đã đạt giới hạn yêu cầu trong ngày.');
       }
-      if (parsed.data.code === 'ZERO_RESULTS') {
+      // VietMap also returns this exact message with ERROR_UNKNOWN for disconnected endpoints.
+      if (
+        parsed.data.code === 'ZERO_RESULTS' ||
+        (parsed.data.code === 'ERROR_UNKNOWN' &&
+          parsed.data.paths.length === 0 &&
+          /^connection between locations not found[.]?$/i.test(detail?.trim() ?? ''))
+      ) {
         throw new AppError(
           422,
           'ROUTE_NOT_FOUND',

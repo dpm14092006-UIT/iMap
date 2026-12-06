@@ -39,46 +39,65 @@ export function useTrafficReports(
     return () => window.clearTimeout(timer);
   }, [minLat, minLng, maxLat, maxLng]);
   const latestRequest = useRef(0);
+  const inFlight = useRef<{
+    accessToken: string | null;
+    bounds: TrafficReportBounds;
+    response: Promise<TrafficReportDto[]>;
+  } | null>(null);
   const onRealtimeReportRef = useRef(onRealtimeReport);
   useEffect(() => {
     onRealtimeReportRef.current = onRealtimeReport;
   }, [onRealtimeReport]);
 
-  const refresh = useCallback(async () => {
-    const requestId = ++latestRequest.current;
-    setLoading(true);
-    if (!canQueryTraffic(searchBounds)) {
-      setReports([]);
-      setError('Phóng to khu vực cần xem để tải báo cáo giao thông.');
-      setLoading(false);
-      return;
-    }
-    try {
-      const nextReports = await trafficApi.list(accessToken ?? undefined, searchBounds);
-      if (requestId !== latestRequest.current) return;
-      const viewport = viewportRef.current;
-      const isBuffered = Object.entries(viewport).some(
-        ([key, value]) => value !== searchBounds[key as keyof TrafficReportBounds],
-      );
-      if (
-        nextReports.length >= 200 &&
-        canQueryTraffic(viewport) &&
-        containsTrafficBounds(searchBounds, viewport) &&
-        isBuffered
-      ) {
-        denseCoverage.current = searchBounds;
-        setSearchBounds({ ...viewport });
+  const refresh = useCallback(
+    async (reuseInFlight = false) => {
+      const requestId = ++latestRequest.current;
+      setLoading(true);
+      if (!canQueryTraffic(searchBounds)) {
+        setReports([]);
+        setError('Phóng to khu vực cần xem để tải báo cáo giao thông.');
+        setLoading(false);
         return;
       }
-      setReports(nextReports);
-      setError('');
-    } catch (cause) {
-      if (requestId !== latestRequest.current) return;
-      setError(cause instanceof Error ? cause.message : 'Không kết nối được máy chủ giao thông.');
-    } finally {
-      if (requestId === latestRequest.current) setLoading(false);
-    }
-  }, [accessToken, searchBounds]);
+      const previous = inFlight.current;
+      const request =
+        reuseInFlight && previous?.accessToken === accessToken && previous.bounds === searchBounds
+          ? previous
+          : {
+              accessToken,
+              bounds: searchBounds,
+              response: trafficApi.list(accessToken ?? undefined, searchBounds),
+            };
+      inFlight.current = request;
+      try {
+        const nextReports = await request.response;
+        if (requestId !== latestRequest.current) return;
+        const viewport = viewportRef.current;
+        const isBuffered = Object.entries(viewport).some(
+          ([key, value]) => value !== searchBounds[key as keyof TrafficReportBounds],
+        );
+        if (
+          nextReports.length >= 200 &&
+          canQueryTraffic(viewport) &&
+          containsTrafficBounds(searchBounds, viewport) &&
+          isBuffered
+        ) {
+          denseCoverage.current = searchBounds;
+          setSearchBounds({ ...viewport });
+          return;
+        }
+        setReports(nextReports);
+        setError('');
+      } catch (cause) {
+        if (requestId !== latestRequest.current) return;
+        setError(cause instanceof Error ? cause.message : 'Không kết nối được máy chủ giao thông.');
+      } finally {
+        if (inFlight.current === request) inFlight.current = null;
+        if (requestId === latestRequest.current) setLoading(false);
+      }
+    },
+    [accessToken, searchBounds],
+  );
 
   const refreshRef = useRef(refresh);
   useEffect(() => {
@@ -86,12 +105,13 @@ export function useTrafficReports(
   }, [refresh]);
 
   useEffect(() => {
-    void refresh();
+    void refresh(true);
   }, [refresh]);
 
   useEffect(() => {
     if (!realtimeEnabled) return;
     let active = true;
+    let subscribedOnce = false;
     let removeChannel: (() => void) | undefined;
     // Mỗi sự kiện từng tải lại toàn bộ báo cáo trong khung bản đồ; nhiều người cùng báo/xác nhận thì
     // gọi API liên tục. Gom các sự kiện trong REALTIME_REFRESH_DEBOUNCE_MS thành một lần tải.
@@ -108,7 +128,10 @@ export function useTrafficReports(
             scheduleRefresh();
           })
           .subscribe((status) => {
-            if (status === 'SUBSCRIBED') void refreshRef.current();
+            if (!active || status !== 'SUBSCRIBED') return;
+            // Reconnects need a new snapshot because reports may have changed while offline.
+            void refreshRef.current(!subscribedOnce);
+            subscribedOnce = true;
           });
         removeChannel = () => {
           void client.removeChannel(channel);

@@ -26,8 +26,10 @@ export function useMapViewport(mapController: RefObject<MapController | null>, r
   const flushFocus = useCallback(() => {
     window.clearTimeout(focusTimer.current);
     const pending = pendingFocus.current;
+    const controller = mapController.current;
+    if (!pending || !controller) return;
     pendingFocus.current = null;
-    if (pending) mapController.current?.flyTo(pending.point, pending.zoom);
+    controller.flyTo(pending.point, pending.zoom);
   }, [mapController]);
 
   const focusAfterPanel = (point: LatLng, zoom?: number) => {
@@ -35,6 +37,11 @@ export function useMapViewport(mapController: RefObject<MapController | null>, r
     pendingFocus.current = { point, zoom };
     if (sheetOpen.current) flushFocus();
     else focusTimer.current = window.setTimeout(flushFocus, FOCUS_FALLBACK_MS);
+  };
+
+  const handleMapReady = () => {
+    mapController.current?.setFitInsets(lastSheetInset.current);
+    flushFocus();
   };
 
   /** Bảng đổi kích thước (đổi nấc kéo, mở/đóng panel): báo cho bản đồ, chỉ zoom lại khi đã dừng kéo. */
@@ -66,10 +73,9 @@ export function useMapViewport(mapController: RefObject<MapController | null>, r
     () => () => {
       window.clearTimeout(sheetFitTimer.current);
       window.clearTimeout(focusTimer.current);
-      pendingFocus.current = null;
     },
     [],
   );
 
-  return { focusAfterPanel, handleSheetChange };
+  return { focusAfterPanel, handleSheetChange, handleMapReady };
 }

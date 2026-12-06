@@ -237,6 +237,22 @@ describe('VietmapRouteProvider provider errors', () => {
     expect(String(error.message)).not.toMatch(/out of bounds/i);
   });
 
+  it('trả lỗi không tìm thấy tuyến khi VietMap báo hai điểm không kết nối', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        Response.json({
+          code: 'ERROR_UNKNOWN',
+          paths: [],
+          messages: 'Connection between locations not found',
+        }),
+      ),
+    );
+    await expect(
+      new VietmapRouteProvider('test-key').calculate({ ...input, vehicle: 'motorcycle' }),
+    ).rejects.toMatchObject({ statusCode: 422, code: 'ROUTE_NOT_FOUND' });
+  });
+
   it('lỗi khác của VietMap trả thông báo tiếng Việt chung, chi tiết chỉ ghi log', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     vi.stubGlobal(

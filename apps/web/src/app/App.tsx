@@ -415,6 +415,7 @@ export function App() {
       map={
         <MapView
           controllerRef={mapController}
+          onReady={viewport.handleMapReady}
           onBoundsChange={setTrafficBounds}
           // Mũi tên dẫn đường vẽ ở vị trí đã hút về tuyến; vị trí GPS thô vẫn dùng cho tính lại tuyến và báo cáo.
           currentLocation={isNavigationIdle ? currentLocation : navigationDisplayLocation}
