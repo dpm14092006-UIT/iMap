@@ -25,6 +25,7 @@ import { VietmapPoiSearchProvider } from './modules/places/infrastructure/provid
 import { CachedPoiSearchProvider } from './modules/places/infrastructure/providers/CachedPoiSearchProvider.js';
 import { SearchPoisAlongRouteUseCase } from './modules/places/application/use-cases/SearchPoisAlongRouteUseCase.js';
 import { SearchPoisNearbyUseCase } from './modules/places/application/use-cases/SearchPoisNearbyUseCase.js';
+import { FileEvStationDirectory } from './modules/places/infrastructure/ev/FileEvStationDirectory.js';
 import { PoiSearchController } from './modules/places/presentation/PoiSearchController.js';
 import { VietmapRouteProvider } from './modules/navigation/infrastructure/providers/VietmapRouteProvider.js';
 import { CalculateRouteUseCase } from './modules/navigation/application/use-cases/CalculateRouteUseCase.js';
@@ -88,9 +89,11 @@ export function createContainer() {
     placeProvider,
   );
   const poiProvider = new CachedPoiSearchProvider(new VietmapPoiSearchProvider(env.VIETMAP_API_KEY));
+  // Trạm sạc nhập sẵn (npm run ev:import); chưa có file thì mục "Sạc EV" vẫn tìm qua VietMap.
+  const evStations = new FileEvStationDirectory(resolve(apiRoot, 'data/ev/stations.json'));
   const poiSearchController = new PoiSearchController(
-    new SearchPoisAlongRouteUseCase(poiProvider),
-    new SearchPoisNearbyUseCase(poiProvider),
+    new SearchPoisAlongRouteUseCase(poiProvider, evStations),
+    new SearchPoisNearbyUseCase(poiProvider, evStations),
   );
   const routeProvider = new VietmapRouteProvider(env.VIETMAP_API_KEY);
   // Tối ưu nhiều điểm: Held–Karp (chính xác, mặc định) hoặc NN + 2-opt (gần đúng, để so sánh).

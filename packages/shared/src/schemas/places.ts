@@ -111,4 +111,8 @@ export type PoiResult = {
   /** Thời gian đi vòng ước tính, phút. */
   detourMin: number;
   distanceFromCenterM?: number;
+  /** Công suất sạc DC (kW), chỉ có với trạm lấy từ danh sách nhập sẵn. */
+  powerKw?: number[];
+  /** Có giá trị khi kết quả không đến từ VietMap. */
+  source?: 'vinfast-map' | 'osm';
 };

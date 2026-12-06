@@ -5,7 +5,7 @@
   "functions": {
     "src/app.ts": {
       "maxDuration": 60,
-      "includeFiles": "data/osm/hcmc-center.json"
+      "includeFiles": "data/{osm/hcmc-center.json,ev/*.json}"
     }
   }
 }
