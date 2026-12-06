@@ -22,7 +22,7 @@ const envSchema = z.object({
     .toLowerCase()
     .default('false')
     .transform((value) => value === 'true'),
-  GEMINI_MODEL: z.preprocess(emptyToUndefined, z.string().trim().default('gemini-3.8-flash')),
+  GEMINI_MODEL: z.preprocess(emptyToUndefined, z.string().trim().default('gemini-3.5-flash-lite')),
   SUPABASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
   SUPABASE_PUBLISHABLE_KEY: optionalValue,
   SUPABASE_ANON_KEY: optionalValue,
