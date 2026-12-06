@@ -111,13 +111,28 @@ function extractInteractionText(interaction: GeminiInteraction): string | undefi
   return legacyText || undefined;
 }
 
+/** Model nhanh và ổn định nhất đã đo (06/12/2026: 1–3 giây/ảnh, bản Flash thường 10–70 giây). */
+export const DEFAULT_GEMINI_IMAGE_MODEL = 'gemini-3.5-flash-lite';
+/** Có model dự phòng thì model chính chỉ được chờ chừng này, để cả hai lượt vẫn nằm trong 60 giây của Vercel. */
+const PRIMARY_DEADLINE_MS = 15_000;
+const SINGLE_DEADLINE_MS = 25_000;
+const FALLBACK_DEADLINE_MS = 20_000;
+/** Lỗi do khóa hoặc quyền: đổi model cũng không khỏi, báo ngay. */
+const FINAL_ERROR_CODES = new Set(['GEMINI_CONFIGURATION_ERROR']);
+
+const timeoutError = () =>
+  new AppError(504, 'GEMINI_TIMEOUT', 'AI xử lý ảnh quá thời gian chờ. Vui lòng thử lại.');
+const isTimeout = (error: unknown) =>
+  error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError');
+
 export class GeminiTrafficImageAnalyzer implements TrafficImageAnalyzer {
   private readonly endpoint = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 
   constructor(
     private readonly apiKey: string | undefined,
-    private readonly model = 'gemini-3.8-flash',
+    private readonly model = DEFAULT_GEMINI_IMAGE_MODEL,
     private readonly enabled = false,
+    private readonly fallbackModel: string | undefined = DEFAULT_GEMINI_IMAGE_MODEL,
   ) {}
 
   async analyze(
@@ -130,13 +145,36 @@ export class GeminiTrafficImageAnalyzer implements TrafficImageAnalyzer {
     if (!this.apiKey)
       throw new AppError(503, 'GEMINI_NOT_CONFIGURED', 'Chức năng AI ảnh chưa được cấu hình.');
     const validatedTask = trafficImageAnalysisTaskSchema.parse(task);
-    const schema = validatedTask === 'incident' ? incidentJsonSchema : signJsonSchema;
+    const input = [
+      { type: 'text', text: prompts[validatedTask] },
+      { type: 'image', data: image.toString('base64'), mime_type: mimeType },
+    ];
+
+    // Model chính chậm, quá tải hoặc trả sai định dạng thì thử lại một lần bằng model dự phòng nhanh hơn.
+    const fallback = this.fallbackModel && this.fallbackModel !== this.model ? this.fallbackModel : undefined;
+    try {
+      return await this.request(
+        this.model,
+        validatedTask,
+        input,
+        fallback ? PRIMARY_DEADLINE_MS : SINGLE_DEADLINE_MS,
+      );
+    } catch (error) {
+      if (!fallback || (error instanceof AppError && FINAL_ERROR_CODES.has(error.code))) throw error;
+      return this.request(fallback, validatedTask, input, FALLBACK_DEADLINE_MS);
+    }
+  }
+
+  private async request(
+    model: string,
+    task: TrafficImageAnalysisTask,
+    input: readonly unknown[],
+    deadlineMs: number,
+  ): Promise<TrafficImageAnalysisDto> {
+    const schema = task === 'incident' ? incidentJsonSchema : signJsonSchema;
     const payload = {
-      model: this.model,
-      input: [
-        { type: 'text', text: prompts[validatedTask] },
-        { type: 'image', data: image.toString('base64'), mime_type: mimeType },
-      ],
+      model,
+      input,
       response_format: { type: 'text', mime_type: 'application/json', schema },
       store: false,
     };
@@ -145,15 +183,13 @@ export class GeminiTrafficImageAnalyzer implements TrafficImageAnalyzer {
     try {
       response = await fetch(this.endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey! },
         body: JSON.stringify(payload),
         // Keep the deadline active while the response body is being read below.
-        signal: AbortSignal.timeout(25_000),
+        signal: AbortSignal.timeout(deadlineMs),
       });
     } catch (error) {
-      if (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError')) {
-        throw new AppError(504, 'GEMINI_TIMEOUT', 'AI xử lý ảnh quá thời gian chờ. Vui lòng thử lại.');
-      }
+      if (isTimeout(error)) throw timeoutError();
       throw new AppError(502, 'GEMINI_UNAVAILABLE', 'Không kết nối được dịch vụ AI ảnh.');
     }
 
@@ -177,9 +213,7 @@ export class GeminiTrafficImageAnalyzer implements TrafficImageAnalyzer {
     try {
       interaction = (await response.json()) as GeminiInteraction;
     } catch (error) {
-      if (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError')) {
-        throw new AppError(504, 'GEMINI_TIMEOUT', 'AI xử lý ảnh quá thời gian chờ. Vui lòng thử lại.');
-      }
+      if (isTimeout(error)) throw timeoutError();
       throw new AppError(502, 'GEMINI_INVALID_RESPONSE', 'AI trả về dữ liệu không hợp lệ.');
     }
     const outputText = extractInteractionText(interaction);
@@ -188,20 +222,13 @@ export class GeminiTrafficImageAnalyzer implements TrafficImageAnalyzer {
     }
 
     let modelResult: unknown;
-    if (outputText) {
-      try {
-        modelResult = JSON.parse(outputText);
-      } catch {
-        throw new AppError(502, 'GEMINI_INVALID_RESPONSE', 'AI trả về kết quả không đọc được.');
-      }
-    } else if (!Array.isArray(interaction.steps) && !Array.isArray(interaction.outputs)) {
-      // Some structured-output REST responses return the JSON object as the response body.
-      modelResult = interaction;
-    } else {
-      throw new AppError(502, 'GEMINI_INVALID_RESPONSE', 'AI không trả về kết quả phân tích.');
+    try {
+      modelResult = JSON.parse(outputText);
+    } catch {
+      throw new AppError(502, 'GEMINI_INVALID_RESPONSE', 'AI trả về kết quả không đọc được.');
     }
 
-    if (validatedTask === 'incident') {
+    if (task === 'incident') {
       const result = apiIncidentResponseSchema.safeParse(modelResult);
       if (!result.success)
         throw new AppError(502, 'GEMINI_INVALID_RESPONSE', 'Kết quả phân tích sự cố chưa đúng định dạng.');

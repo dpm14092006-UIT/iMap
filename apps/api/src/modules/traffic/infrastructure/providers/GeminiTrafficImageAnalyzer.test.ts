@@ -63,4 +63,75 @@ describe('GeminiTrafficImageAnalyzer', () => {
       ),
     ).resolves.toMatchObject({ severity: 'unknown' });
   });
+
+  const signReply = () =>
+    new Response(
+      JSON.stringify({
+        output_text: JSON.stringify({
+          trafficSign: true,
+          category: 'prohibition',
+          label: 'Tốc độ tối đa',
+          visibleText: '50',
+          confidence: 'high',
+        }),
+      }),
+    );
+  const modelsCalled = (fetcher: ReturnType<typeof vi.fn>) =>
+    fetcher.mock.calls.map((call) => (JSON.parse(String(call[1]?.body)) as { model: string }).model);
+
+  it('retries once with the faster fallback model when the main model fails or times out', async () => {
+    const overloaded = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 503 }))
+      .mockResolvedValueOnce(signReply());
+    vi.stubGlobal('fetch', overloaded);
+    await expect(
+      new GeminiTrafficImageAnalyzer('k', 'slow-model', true, 'fast-model').analyze(
+        Buffer.from([1]),
+        'image/png',
+        'traffic_sign',
+      ),
+    ).resolves.toMatchObject({ label: 'Tốc độ tối đa' });
+    expect(modelsCalled(overloaded)).toEqual(['slow-model', 'fast-model']);
+
+    const slow = vi
+      .fn()
+      .mockRejectedValueOnce(Object.assign(new Error('timed out'), { name: 'TimeoutError' }))
+      .mockResolvedValueOnce(signReply());
+    vi.stubGlobal('fetch', slow);
+    await expect(
+      new GeminiTrafficImageAnalyzer('k', 'slow-model', true, 'fast-model').analyze(
+        Buffer.from([1]),
+        'image/png',
+        'traffic_sign',
+      ),
+    ).resolves.toMatchObject({ visibleText: '50' });
+    expect(modelsCalled(slow)).toEqual(['slow-model', 'fast-model']);
+  });
+
+  it('does not retry a bad key, and makes one call when the model is already the fallback', async () => {
+    const denied = vi.fn().mockResolvedValue(new Response('{}', { status: 403 }));
+    vi.stubGlobal('fetch', denied);
+    await expect(
+      new GeminiTrafficImageAnalyzer('k', 'slow-model', true, 'fast-model').analyze(
+        Buffer.from([1]),
+        'image/png',
+        'traffic_sign',
+      ),
+    ).rejects.toMatchObject({ code: 'GEMINI_CONFIGURATION_ERROR' });
+    expect(denied).toHaveBeenCalledTimes(1);
+
+    const timeout = vi
+      .fn()
+      .mockRejectedValue(Object.assign(new Error('timed out'), { name: 'TimeoutError' }));
+    vi.stubGlobal('fetch', timeout);
+    await expect(
+      new GeminiTrafficImageAnalyzer('k', 'fast-model', true, 'fast-model').analyze(
+        Buffer.from([1]),
+        'image/png',
+        'traffic_sign',
+      ),
+    ).rejects.toMatchObject({ code: 'GEMINI_TIMEOUT' });
+    expect(timeout).toHaveBeenCalledTimes(1);
+  });
 });

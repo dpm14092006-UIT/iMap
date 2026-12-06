@@ -1,13 +1,17 @@
 import * as maplibregl from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-csp-worker.js?url&no-inline';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Coordinate } from '../../../../shared/geo/types';
 
-// Bản CSP-safe của worker (không dùng blob: eval).
+// Worker ESM cùng nguồn; chính sách CSP chỉ cần cho phép worker-src 'self'.
 maplibregl.setWorkerUrl(workerUrl);
 
 export { maplibregl };
 export type GLMap = maplibregl.Map;
+export type GLMapErrorEvent = maplibregl.ErrorEvent & {
+  error: maplibregl.ErrorEvent['error'] & { name?: string; status?: number; url?: string };
+  sourceId?: string;
+};
 
 /**
  * Cả ứng dụng (ngưỡng nhãn đảo, flyTo(…, 15), maxZoom khi fit…) dùng mức zoom theo ô 256 px.
