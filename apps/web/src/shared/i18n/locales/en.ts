@@ -143,6 +143,10 @@ export const en: Record<string, string> = {
   'Cập nhật kết quả khi di chuyển bản đồ': 'Update results when the map moves',
   'Thử lại': 'Try again',
   'Nguồn: VietMap': 'Source: VietMap',
+  'Nguồn: VietMap · © OpenStreetMap contributors': 'Source: VietMap · © OpenStreetMap contributors',
+  'Nguồn: VietMap · Bản đồ trạm sạc Vinfast': 'Source: VietMap · VinFast charging station map',
+  'Nguồn: © OpenStreetMap contributors': 'Source: © OpenStreetMap contributors',
+  'Nguồn: Bản đồ trạm sạc Vinfast': 'Source: VinFast charging station map',
   'Đang tìm…': 'Searching…',
   'Chưa có tuyến để tìm dọc đường. Hãy tính tuyến ở bảng Chỉ đường.':
     'There is no route to search along yet. Calculate a route in Directions first.',

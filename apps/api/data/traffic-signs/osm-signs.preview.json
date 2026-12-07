@@ -1,0 +1,1304 @@
+{
+ "source": "osm",
+ "license": "ODbL",
+ "exportedAt": "2026-12-06T15:01:44.038Z",
+ "signs": [
+  {
+   "label": "Biển báo distance_marker",
+   "category": "unknown",
+   "lat": 10.1566185,
+   "lng": 105.7896782,
+   "osmCode": "distance_marker",
+   "described": false
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 22.5455215,
+   "lng": 104.2976899,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 20.2278834,
+   "lng": 105.9676007,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 20.2279135,
+   "lng": 105.9682498,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Biển báo distance_marker",
+   "category": "unknown",
+   "lat": 10.1643796,
+   "lng": 105.7835512,
+   "osmCode": "distance_marker",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa 100 km/h",
+   "category": "prohibition",
+   "lat": 21.2244207,
+   "lng": 105.773834,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 100 km/h",
+   "category": "prohibition",
+   "lat": 21.2275659,
+   "lng": 105.7736799,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 80 km/h",
+   "category": "prohibition",
+   "lat": 21.0741517,
+   "lng": 105.7858206,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 100 km/h",
+   "category": "prohibition",
+   "lat": 21.0741614,
+   "lng": 105.7856445,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 60 km/h",
+   "category": "prohibition",
+   "lat": 21.2070807,
+   "lng": 105.8238881,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 100 km/h",
+   "category": "prohibition",
+   "lat": 21.0031836,
+   "lng": 105.7787612,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 40 km/h",
+   "category": "prohibition",
+   "lat": 10.969308,
+   "lng": 106.8534312,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa cho phép",
+   "category": "prohibition",
+   "lat": 10.9693174,
+   "lng": 106.8534896,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 40 km/h",
+   "category": "prohibition",
+   "lat": 10.9644618,
+   "lng": 106.8545248,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa cho phép",
+   "category": "prohibition",
+   "lat": 10.9644508,
+   "lng": 106.854463,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.8411799,
+   "lng": 106.6163216,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.8441911,
+   "lng": 106.6141856,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 5 km/h",
+   "category": "prohibition",
+   "lat": 11.0051599,
+   "lng": 106.6457267,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 5 km/h",
+   "category": "prohibition",
+   "lat": 11.0052821,
+   "lng": 106.6454683,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Dừng lại",
+   "category": "prohibition",
+   "lat": 20.9655796,
+   "lng": 105.8416878,
+   "osmCode": "stop",
+   "described": true
+  },
+  {
+   "label": "Biển báo 102",
+   "category": "unknown",
+   "lat": 22.3854219,
+   "lng": 102.8080302,
+   "osmCode": "102",
+   "described": false
+  },
+  {
+   "label": "Biển báo 102",
+   "category": "unknown",
+   "lat": 22.3856912,
+   "lng": 102.8076496,
+   "osmCode": "102",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa 120 km/h",
+   "category": "prohibition",
+   "lat": 21.2537964,
+   "lng": 105.7375417,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 40 km/h",
+   "category": "prohibition",
+   "lat": 21.2534714,
+   "lng": 105.7378292,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 40 km/h",
+   "category": "prohibition",
+   "lat": 21.2519559,
+   "lng": 105.74117,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Biển báo hazard",
+   "category": "unknown",
+   "lat": 21.2510057,
+   "lng": 105.7426882,
+   "osmCode": "hazard",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa 100 km/h",
+   "category": "prohibition",
+   "lat": 21.2253785,
+   "lng": 105.7736708,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Biển báo hazard",
+   "category": "unknown",
+   "lat": 21.254053,
+   "lng": 105.7370254,
+   "osmCode": "hazard",
+   "described": false
+  },
+  {
+   "label": "Biển báo hazard",
+   "category": "unknown",
+   "lat": 21.354586,
+   "lng": 105.6099035,
+   "osmCode": "hazard",
+   "described": false
+  },
+  {
+   "label": "Biển báo hazard",
+   "category": "unknown",
+   "lat": 21.3524916,
+   "lng": 105.6151882,
+   "osmCode": "hazard",
+   "described": false
+  },
+  {
+   "label": "Dừng lại",
+   "category": "prohibition",
+   "lat": 11.0160466,
+   "lng": 106.8716373,
+   "osmCode": "stop",
+   "described": true
+  },
+  {
+   "label": "Dừng lại",
+   "category": "prohibition",
+   "lat": 11.0162226,
+   "lng": 106.8716181,
+   "osmCode": "stop",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.8064064,
+   "lng": 109.072601,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.8064278,
+   "lng": 109.0724475,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.7887397,
+   "lng": 109.0692892,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.7887514,
+   "lng": 109.0691605,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.7635608,
+   "lng": 109.0599842,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.7635071,
+   "lng": 109.0601258,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.7321756,
+   "lng": 109.0419901,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.7322439,
+   "lng": 109.0418694,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.6954838,
+   "lng": 108.974785,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.6954,
+   "lng": 108.9748014,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.688267,
+   "lng": 108.9581513,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.6881962,
+   "lng": 108.9581896,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.6319074,
+   "lng": 108.8996111,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.6318621,
+   "lng": 108.8996727,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.6180909,
+   "lng": 108.8871296,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.6180382,
+   "lng": 108.8871874,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.5267596,
+   "lng": 108.8472248,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.5267718,
+   "lng": 108.8470834,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.5106263,
+   "lng": 108.8431189,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.5105828,
+   "lng": 108.8432618,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.408479,
+   "lng": 108.7676672,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.4083882,
+   "lng": 108.7677906,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.3915229,
+   "lng": 108.7493879,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 11.3914148,
+   "lng": 108.7494857,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 100 km/h",
+   "category": "prohibition",
+   "lat": 20.7150225,
+   "lng": 105.9186698,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 100 km/h",
+   "category": "prohibition",
+   "lat": 20.7812145,
+   "lng": 105.9028761,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 100 km/h",
+   "category": "prohibition",
+   "lat": 20.9099315,
+   "lng": 105.8607376,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa cho phép",
+   "category": "prohibition",
+   "lat": 20.9588116,
+   "lng": 107.0831656,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7588751,
+   "lng": 106.6922483,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7637697,
+   "lng": 106.6976239,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7622052,
+   "lng": 106.6964277,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7597342,
+   "lng": 106.6937319,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.752487,
+   "lng": 106.6818174,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7494959,
+   "lng": 106.6731625,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7501529,
+   "lng": 106.6629782,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7499069,
+   "lng": 106.6623252,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7496064,
+   "lng": 106.6614862,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7491437,
+   "lng": 106.6600864,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7482372,
+   "lng": 106.6575395,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7479426,
+   "lng": 106.656854,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7471346,
+   "lng": 106.6554295,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7466147,
+   "lng": 106.6545412,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7443638,
+   "lng": 106.6506745,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7434469,
+   "lng": 106.6490618,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7422431,
+   "lng": 106.6469927,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7412966,
+   "lng": 106.6454618,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7400265,
+   "lng": 106.6433304,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Biển báo maxheight",
+   "category": "unknown",
+   "lat": 20.9387911,
+   "lng": 105.859502,
+   "osmCode": "maxheight",
+   "described": false
+  },
+  {
+   "label": "Biển báo maxheight",
+   "category": "unknown",
+   "lat": 20.9387693,
+   "lng": 105.8592998,
+   "osmCode": "maxheight",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 10.9151917,
+   "lng": 106.9392891,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 60 km/h",
+   "category": "prohibition",
+   "lat": 10.9161451,
+   "lng": 106.9407633,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 10.910124,
+   "lng": 106.9291193,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 70 km/h",
+   "category": "prohibition",
+   "lat": 10.9074427,
+   "lng": 106.9244774,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Biển báo overtaking",
+   "category": "unknown",
+   "lat": 10.9068064,
+   "lng": 106.9227681,
+   "osmCode": "overtaking",
+   "described": false
+  },
+  {
+   "label": "Biển báo residential",
+   "category": "unknown",
+   "lat": 10.9006416,
+   "lng": 106.9110197,
+   "osmCode": "residential",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa 60 km/h",
+   "category": "prohibition",
+   "lat": 10.8435438,
+   "lng": 106.929384,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 70 km/h",
+   "category": "prohibition",
+   "lat": 10.7911846,
+   "lng": 106.9536018,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 70 km/h",
+   "category": "prohibition",
+   "lat": 10.7999626,
+   "lng": 106.9495806,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 70 km/h",
+   "category": "prohibition",
+   "lat": 10.8422127,
+   "lng": 106.9298135,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 70 km/h",
+   "category": "prohibition",
+   "lat": 10.7728601,
+   "lng": 106.9581478,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 10.7728713,
+   "lng": 106.9577762,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa 70 km/h",
+   "category": "prohibition",
+   "lat": 10.7406008,
+   "lng": 106.9770465,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7356782,
+   "lng": 106.9814873,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 60 km/h",
+   "category": "prohibition",
+   "lat": 10.6885684,
+   "lng": 106.9563093,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 70 km/h",
+   "category": "prohibition",
+   "lat": 10.7344725,
+   "lng": 106.9828825,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 70 km/h",
+   "category": "prohibition",
+   "lat": 10.726342,
+   "lng": 106.9947653,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.725384,
+   "lng": 106.9956471,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 10.7136936,
+   "lng": 107.0033754,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 10.6756777,
+   "lng": 107.0288438,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 10.6756752,
+   "lng": 107.0288787,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 40 km/h",
+   "category": "prohibition",
+   "lat": 10.6740669,
+   "lng": 107.0295411,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 10.6714879,
+   "lng": 107.0307594,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 10.6367654,
+   "lng": 107.0467661,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 10.6503414,
+   "lng": 107.0408979,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa 90 km/h",
+   "category": "prohibition",
+   "lat": 10.6503711,
+   "lng": 107.0408789,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 10.674274,
+   "lng": 107.0298562,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 10.6758216,
+   "lng": 107.0291165,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 10.7135747,
+   "lng": 107.0038782,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa 70 km/h",
+   "category": "prohibition",
+   "lat": 10.7200076,
+   "lng": 106.9992726,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa 50 km/h",
+   "category": "prohibition",
+   "lat": 10.7210626,
+   "lng": 106.9988588,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Biển báo city_limit",
+   "category": "unknown",
+   "lat": 10.72509,
+   "lng": 106.9963104,
+   "osmCode": "city_limit",
+   "described": false
+  },
+  {
+   "label": "Biển báo overtaking",
+   "category": "unknown",
+   "lat": 10.6733694,
+   "lng": 106.7322148,
+   "osmCode": "overtaking",
+   "described": false
+  },
+  {
+   "label": "Biển báo Cấm ô tô rẽ trái từ 6:00AM đến 22:00PM",
+   "category": "unknown",
+   "lat": 12.6784912,
+   "lng": 108.0442156,
+   "headingDeg": 185,
+   "osmCode": "Cấm ô tô rẽ trái từ 6:00AM đến 22:00PM",
+   "described": false
+  },
+  {
+   "label": "Biển báo Cấm ô tô rẽ trái từ 6:00AM đến 22:00PM",
+   "category": "unknown",
+   "lat": 12.678899,
+   "lng": 108.0441829,
+   "headingDeg": 10,
+   "osmCode": "Cấm ô tô rẽ trái từ 6:00AM đến 22:00PM",
+   "described": false
+  },
+  {
+   "label": "Biển báo 102",
+   "category": "unknown",
+   "lat": 10.8263179,
+   "lng": 106.6265799,
+   "osmCode": "102",
+   "described": false
+  },
+  {
+   "label": "Biển báo 302a",
+   "category": "unknown",
+   "lat": 10.8263235,
+   "lng": 106.626582,
+   "osmCode": "302a",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa 20 km/h",
+   "category": "prohibition",
+   "lat": 20.9907162,
+   "lng": 106.0842474,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Biển báo 402",
+   "category": "unknown",
+   "lat": 9.9896011,
+   "lng": 105.6935284,
+   "osmCode": "402",
+   "described": false
+  },
+  {
+   "label": "Biển báo 401,127",
+   "category": "unknown",
+   "lat": 9.9895973,
+   "lng": 105.6933705,
+   "osmCode": "401,127",
+   "described": false
+  },
+  {
+   "label": "Go Straight/ Turn Right/ Turn Left",
+   "category": "unknown",
+   "lat": 20.9922869,
+   "lng": 106.0634192,
+   "osmCode": "yes",
+   "described": true
+  },
+  {
+   "label": "Cảnh Báo Có Người Đi Qua",
+   "category": "unknown",
+   "lat": 20.9922436,
+   "lng": 106.0624341,
+   "osmCode": "yes",
+   "described": true
+  },
+  {
+   "label": "Go Straight/ Turn Right",
+   "category": "unknown",
+   "lat": 20.9921311,
+   "lng": 106.0615825,
+   "osmCode": "yes",
+   "described": true
+  },
+  {
+   "label": "Đi Chậm",
+   "category": "unknown",
+   "lat": 20.9917158,
+   "lng": 106.0587574,
+   "osmCode": "yes",
+   "described": true
+  },
+  {
+   "label": "A Head/ Turn Right/ Turn Left",
+   "category": "unknown",
+   "lat": 20.9916796,
+   "lng": 106.0585929,
+   "osmCode": "yes",
+   "described": true
+  },
+  {
+   "label": "Cấm đi ngược chiều",
+   "category": "prohibition",
+   "lat": 9.9723002,
+   "lng": 105.699757,
+   "osmCode": "P.102",
+   "described": true
+  },
+  {
+   "label": "Biển báo P.103c",
+   "category": "prohibition",
+   "lat": 10.7882602,
+   "lng": 106.6577247,
+   "osmCode": "P.103c",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa 40 km/h",
+   "category": "prohibition",
+   "lat": 10.0113592,
+   "lng": 105.7825495,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Cấm dừng xe và đỗ xe",
+   "category": "prohibition",
+   "lat": 10.8052346,
+   "lng": 106.6613276,
+   "headingDeg": 9,
+   "osmCode": "P.130",
+   "described": true
+  },
+  {
+   "label": "Biển báo",
+   "category": "unknown",
+   "lat": 20.9856465,
+   "lng": 106.0413329,
+   "osmCode": "Go straight/ Turn right",
+   "described": true
+  },
+  {
+   "label": "chú ý giao lộ +",
+   "category": "unknown",
+   "lat": 20.9868114,
+   "lng": 106.0353754,
+   "osmCode": "Junction",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa cho phép",
+   "category": "prohibition",
+   "lat": 20.9673893,
+   "lng": 107.0522974,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa cho phép",
+   "category": "prohibition",
+   "lat": 20.9674044,
+   "lng": 107.0527131,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Biển báo R.420",
+   "category": "mandatory",
+   "lat": 20.9575522,
+   "lng": 107.0757298,
+   "osmCode": "R.420",
+   "described": false
+  },
+  {
+   "label": "Tốc độ tối đa cho phép",
+   "category": "prohibition",
+   "lat": 20.9633255,
+   "lng": 107.0584658,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Tốc độ tối đa cho phép",
+   "category": "prohibition",
+   "lat": 20.9631426,
+   "lng": 107.0582311,
+   "osmCode": "maxspeed",
+   "described": true
+  },
+  {
+   "label": "Cổng trung tâm Hành chính xã Lai Vung",
+   "category": "unknown",
+   "lat": 10.2490049,
+   "lng": 105.6023121,
+   "osmCode": "city_limit",
+   "described": true
+  },
+  {
+   "label": "Cổng Ban chỉ huy Quân sự Xã Lai Vung",
+   "category": "unknown",
+   "lat": 10.255836,
+   "lng": 105.5923407,
+   "osmCode": "city_limit",
+   "described": true
+  },
+  {
+   "label": "Biển báo",
+   "category": "unknown",
+   "lat": 20.9862094,
+   "lng": 106.0313448,
+   "osmCode": "Go straight/ Turn left",
+   "described": true
+  },
+  {
+   "label": "Biển báo",
+   "category": "unknown",
+   "lat": 20.9859655,
+   "lng": 106.030774,
+   "osmCode": "Go straight/ Turn right",
+   "described": true
+  },
+  {
+   "label": "Cấm đi ngược chiều",
+   "category": "prohibition",
+   "lat": 21.1734992,
+   "lng": 106.0866875,
+   "osmCode": "P.102",
+   "described": true
+  },
+  {
+   "label": "Biển báo motorcycle:conditional=no @ (displacement < 70cc),P.110a: No bicycles, P.110b: No cargo bicycles, P.112: No pedestrians, P.113: No handcarts",
+   "category": "unknown",
+   "lat": 21.1729601,
+   "lng": 106.086642,
+   "osmCode": "motorcycle:conditional=no @ (displacement < 70cc),P.110a: No bicycles, P.110b: No cargo bicycles, P.112: No pedestrians, P.113: No handcarts",
+   "described": false
+  },
+  {
+   "label": "Bắc Ninh, Hà Nội",
+   "category": "unknown",
+   "lat": 21.173125,
+   "lng": 106.0879139,
+   "headingDeg": 120,
+   "osmCode": "IE.466: Show one-way exit diagrams at all intersections on the road expressway",
+   "described": true
+  },
+  {
+   "label": "Biển báo W.207b",
+   "category": "warning",
+   "lat": 21.1720729,
+   "lng": 106.0910167,
+   "osmCode": "W.207b",
+   "described": false
+  },
+  {
+   "label": "Biển báo W.245a",
+   "category": "warning",
+   "lat": 21.1720696,
+   "lng": 106.0910839,
+   "osmCode": "W.245a",
+   "described": false
+  },
+  {
+   "label": "Biển báo W.227",
+   "category": "warning",
+   "lat": 21.1720581,
+   "lng": 106.0914484,
+   "osmCode": "W.227",
+   "described": false
+  },
+  {
+   "label": "Cấm đi ngược chiều",
+   "category": "prohibition",
+   "lat": 21.1717759,
+   "lng": 106.0922023,
+   "headingDeg": 20,
+   "osmCode": "P.102",
+   "described": true
+  },
+  {
+   "label": "Biển báo motorcycle:conditional=no @ (displacement < 70cc),P.110a: No bicycles, P.110b: No cargo bicycles, P.112: No pedestrians, P.113: No handcarts",
+   "category": "unknown",
+   "lat": 21.1718617,
+   "lng": 106.0920218,
+   "osmCode": "motorcycle:conditional=no @ (displacement < 70cc),P.110a: No bicycles, P.110b: No cargo bicycles, P.112: No pedestrians, P.113: No handcarts",
+   "described": false
+  },
+  {
+   "label": "Biển báo W.227",
+   "category": "warning",
+   "lat": 21.1717484,
+   "lng": 106.092382,
+   "osmCode": "W.227",
+   "described": false
+  },
+  {
+   "label": "Biển báo W.245a",
+   "category": "warning",
+   "lat": 21.171768,
+   "lng": 106.0924053,
+   "osmCode": "W.245a",
+   "described": false
+  },
+  {
+   "label": "Biển báo I.423b",
+   "category": "information",
+   "lat": 21.171842,
+   "lng": 106.0922979,
+   "osmCode": "I.423b",
+   "described": false
+  },
+  {
+   "label": "Biển báo W.245a",
+   "category": "warning",
+   "lat": 21.1722666,
+   "lng": 106.0923294,
+   "headingDeg": 50,
+   "osmCode": "W.245a",
+   "described": false
+  },
+  {
+   "label": "Biển báo W.247",
+   "category": "warning",
+   "lat": 21.1722416,
+   "lng": 106.0922956,
+   "headingDeg": 60,
+   "osmCode": "W.247",
+   "described": false
+  },
+  {
+   "label": "Cấm rẽ trái",
+   "category": "prohibition",
+   "lat": 21.1722187,
+   "lng": 106.0922535,
+   "headingDeg": 65,
+   "osmCode": "P.123a",
+   "described": true
+  },
+  {
+   "label": "Biển báo W.208",
+   "category": "warning",
+   "lat": 21.1715749,
+   "lng": 106.0950135,
+   "headingDeg": 15,
+   "osmCode": "W.208",
+   "described": false
+  },
+  {
+   "label": "Biển báo W.221b",
+   "category": "warning",
+   "lat": 21.1726901,
+   "lng": 106.0928992,
+   "osmCode": "W.221b",
+   "described": false
+  },
+  {
+   "label": "Cấm đi ngược chiều",
+   "category": "prohibition",
+   "lat": 21.171068,
+   "lng": 106.0949436,
+   "osmCode": "P.102",
+   "described": true
+  },
+  {
+   "label": "Biển báo R.302a",
+   "category": "mandatory",
+   "lat": 21.1711446,
+   "lng": 106.0947852,
+   "osmCode": "R.302a",
+   "described": false
+  },
+  {
+   "label": "Biển báo signal",
+   "category": "unknown",
+   "lat": 10.7933283,
+   "lng": 106.7183187,
+   "osmCode": "signal",
+   "described": false
+  },
+  {
+   "label": "Đi chậm",
+   "category": "unknown",
+   "lat": 20.9857442,
+   "lng": 106.029789,
+   "osmCode": "Đi chậm",
+   "described": true
+  }
+ ]
+}

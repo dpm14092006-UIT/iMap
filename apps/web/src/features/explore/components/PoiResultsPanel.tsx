@@ -25,6 +25,17 @@ type PoiResultsPanelProps = {
   onClose: () => void;
 };
 
+/** Kết quả trạm sạc có thể gồm danh sách nhập sẵn lẫn VietMap, nên liệt kê đủ các nguồn đang hiện. */
+function sourceLabel(pois: Poi[]): string {
+  const imported = pois.some((poi) => poi.source === 'osm')
+    ? '© OpenStreetMap contributors'
+    : pois.some((poi) => poi.source === 'vinfast-map')
+      ? 'Bản đồ trạm sạc Vinfast'
+      : null;
+  if (!imported) return 'Nguồn: VietMap';
+  return pois.some((poi) => !poi.source) ? `Nguồn: VietMap · ${imported}` : `Nguồn: ${imported}`;
+}
+
 function Skeleton() {
   return (
     <ul className="space-y-3" aria-hidden="true">
@@ -96,7 +107,7 @@ export function PoiResultsPanel({
               {t('Cập nhật kết quả khi di chuyển bản đồ')}
             </label>
           )}
-          <p className="text-[11px] text-content-subtle">{t('Nguồn: VietMap')}</p>
+          <p className="text-[11px] text-content-subtle">{t(sourceLabel(pois))}</p>
         </div>
       }
     >

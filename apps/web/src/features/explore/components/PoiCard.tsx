@@ -47,7 +47,8 @@ export function PoiCard({
 }: PoiCardProps) {
   const { language, t } = useI18n();
   const meta = poiMetaFor(poi.category);
-  const facts =
+  const power = poi.powerKw?.length ? [`DC ${poi.powerKw.join(' / ')} kW`] : [];
+  const distanceFacts =
     mode === 'alongRoute'
       ? [
           t('Cách tuyến {distance}', { distance: formatDistanceMeters(poi.distanceFromRouteM, language) }),
@@ -61,6 +62,7 @@ export function PoiCard({
           }),
         ]
       : [t('Cách {distance}', { distance: formatDistanceMeters(poi.distanceFromCenterM ?? 0, language) })];
+  const facts = [...power, ...distanceFacts];
   const actionClass =
     'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 dark:focus-visible:ring-indigo-400/40 active:scale-95';
 
