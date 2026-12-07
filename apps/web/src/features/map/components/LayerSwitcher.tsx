@@ -1,3 +1,4 @@
+import { iconTone } from '../../../shared/ui/iconTone';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Popover } from '../../../shared/ui/Popover';
 import { Icon } from '../../../shared/ui/Icon';
@@ -172,7 +173,7 @@ export function LayerSwitcher({
               : 'ui-button ui-button-secondary h-11 w-11 p-0 shadow-glass'
           }
         >
-          <Icon name="layers" size={20} />
+          <Icon name="layers" size={20} className={iconTone('layers')} />
           {inMenu && (
             <>
               {t('Lớp bản đồ')}

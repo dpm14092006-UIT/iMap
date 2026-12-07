@@ -1,3 +1,4 @@
+import { iconTone } from '../../../shared/ui/iconTone';
 import { SheetPanel } from '../../../shared/ui/SheetPanel';
 import { Icon } from '../../../shared/ui/Icon';
 import type { SavedRoute, SavedRouteSyncStatus } from '../types';
@@ -82,8 +83,8 @@ export function SavedRoutesPanel({
                 className="rounded-2xl border border-line/60 bg-surface p-3 shadow-sm shadow-slate-900/[.03]"
               >
                 <div className="flex items-start gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 dark:bg-indigo-400/10 text-brand-600 dark:text-indigo-300">
-                    <Icon name="directions" size={18} />
+                  <span className="grid h-9 w-9 shrink-0 place-items-center">
+                    <Icon name="directions" size={20} className={iconTone('directions')} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[12px] font-bold text-content">{title}</p>

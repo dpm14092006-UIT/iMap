@@ -1,3 +1,4 @@
+import { iconTone } from './iconTone';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -203,9 +204,7 @@ export function SheetPanel({
               <Icon name="arrow-left" size={19} />
             </button>
           )}
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white shadow-sm">
-            <Icon name={icon} size={19} />
-          </span>
+          <Icon name={icon} size={22} className={`shrink-0 ${iconTone(icon)}`} />
           <div className="min-w-0 flex-1">
             {eyebrow && (
               <p className="truncate text-[11px] font-bold uppercase tracking-[.08em] text-brand-600 dark:text-brand-300">

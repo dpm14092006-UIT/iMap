@@ -1,11 +1,9 @@
 import { useEffect } from 'react';
 import { useI18n } from '../../../shared/i18n/I18nProvider';
-import { useNightTime } from '../../map/hooks/useMapAppearance';
 import { AccountForm } from './AccountForm';
 import { AuthLayout } from './AuthLayout';
 
 export function AuthPage() {
-  const isDark = useNightTime();
   const { language, setLanguage, t } = useI18n();
   useEffect(() => {
     const previousTitle = document.title;
@@ -15,8 +13,9 @@ export function AuthPage() {
     };
   }, []);
 
+  // The scenery backdrop is dark day and night, so the form must always use dark variants.
   return (
-    <div className={isDark ? 'dark' : ''}>
+    <div className="dark">
       <main className="imap-auth-canvas">
         <AuthLayout language={language} onLanguageChange={setLanguage} backLabel={t('Về bản đồ')}>
           <AccountForm showHeading />

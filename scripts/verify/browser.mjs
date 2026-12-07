@@ -513,32 +513,11 @@ try {
     });
   });
   assert.deepEqual(insetCorners, [true, true, true, true], 'Directions panel covers the territory inset');
-  // Đóng bảng: viên tóm tắt tuyến ở góc trên phải không được đè bản đồ phụ (desktop và điện thoại).
   await page
     .getByRole('button', { name: 'Đóng bảng', exact: true })
     .filter({ visible: true })
     .first()
     .click();
-  await page.locator('[data-map-top-overlay]').waitFor();
-  for (const viewport of [
-    { width: 1440, height: 1000 },
-    { width: 390, height: 844 },
-  ]) {
-    await page.setViewportSize(viewport);
-    await page.waitForTimeout(600);
-    const overlap = await page.evaluate(() => {
-      const inset = document.querySelector('.routetwin-territory-inset');
-      const pill = document.querySelector('[data-map-top-overlay]');
-      if (!inset || inset.hidden || !pill) return 'missing';
-      const a = inset.getBoundingClientRect();
-      const b = pill.getBoundingClientRect();
-      const hit =
-        Math.min(a.right, b.right) > Math.max(a.left, b.left) &&
-        Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top);
-      return hit;
-    });
-    assert.equal(overlap, false, `Route summary pill overlaps the territory inset at ${viewport.width}px`);
-  }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openDirections(page);
   await page.getByRole('button', { name: 'Tùy chọn', exact: true }).click();

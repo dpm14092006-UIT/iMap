@@ -6,7 +6,7 @@ import { QuickHelpButton } from './QuickHelpButton';
 
 afterEach(cleanup);
 
-it('uses the assistant sparkles icon and switches to close when opened', () => {
+it('uses the lifebuoy help icon and switches to close when opened', () => {
   render(
     <I18nProvider>
       <QuickHelpButton onSelect={vi.fn()} onAsk={vi.fn()} />
@@ -14,7 +14,7 @@ it('uses the assistant sparkles icon and switches to close when opened', () => {
   );
 
   const button = screen.getByRole('button', { name: 'Hỗ trợ nhanh' });
-  expect(button.querySelector('svg')?.innerHTML).toContain('m12 3 1.5 5.5');
+  expect(button.querySelector('svg')?.innerHTML).toContain('r="4"');
 
   fireEvent.click(button);
   expect(button.getAttribute('aria-expanded')).toBe('true');

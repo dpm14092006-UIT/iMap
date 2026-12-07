@@ -255,7 +255,6 @@ export const en: Record<string, string> = {
   'chuyến đi': 'trip',
   'Chỉ dẫn từng bước': 'Turn-by-turn directions',
   'Tiếp tục theo đường': 'Continue on the road',
-  'Ước tính': 'Estimate',
   Hủy: 'Cancel',
   'Chạm vào bản đồ để chọn': 'Tap the map to choose',
   'điểm đi': 'origin',
@@ -1046,4 +1045,17 @@ export const en: Record<string, string> = {
   'Không tìm thấy biển báo': 'Road sign not found',
   'Thông tin biển báo không hợp lệ': 'Invalid road sign details',
   'Vui lòng đăng nhập để dùng tính năng biển báo': 'Please sign in to use road signs',
+  'Quên mật khẩu?': 'Forgot password?',
+  'Mật khẩu mới': 'New password',
+  'Đặt mật khẩu mới': 'Set new password',
+  'Nhập email của bạn trước, rồi chọn Quên mật khẩu.': 'Enter your email first, then choose Forgot password.',
+  'Nếu email này có tài khoản, bạn sẽ nhận được link đặt lại mật khẩu.':
+    'If this email has an account, you will receive a password reset link.',
+  'Hãy kiểm tra email để xác nhận. Nếu email này đã có tài khoản, mật khẩu cũ vẫn giữ nguyên: hãy đăng nhập hoặc chọn Quên mật khẩu.':
+    'Check your email to confirm. If this email already has an account, the old password is unchanged: sign in or choose Forgot password.',
+  'Không kết nối được máy chủ tài khoản. Hãy kiểm tra mạng rồi thử lại.':
+    'Cannot reach the account server. Check your connection and try again.',
+  'Bạn thử quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.': 'Too many attempts. Please wait a few minutes.',
+  'Mật khẩu mới phải khác mật khẩu cũ.': 'The new password must differ from the old one.',
+  'Mật khẩu quá yếu. Hãy dùng mật khẩu dài và khó đoán hơn.': 'Password too weak. Use a longer, harder one.',
 };

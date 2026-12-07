@@ -72,7 +72,6 @@ import {
 import { AppShell } from './shell/AppShell';
 import { MapPickHint } from './shell/MapPickHint';
 import { PanelFallback } from './shell/PanelFallback';
-import { RouteSummaryPill } from './shell/RouteSummaryPill';
 import { StatusToast } from './shell/StatusToast';
 import { TopBar } from './shell/TopBar';
 import type { FeatureKey } from './types';
@@ -519,10 +518,6 @@ export function App() {
         </>
       }
     >
-      {activeRoute && isNavigationIdle && activePanel !== 'directions' && (
-        <RouteSummaryPill route={activeRoute} />
-      )}
-
       {!isNavigationIdle && navigationStatus !== 'arrived' && (
         <Speedometer
           speedKph={navigation.speedKph}

@@ -1,11 +1,13 @@
 import { useId, useState, type FormEvent } from 'react';
 import { useAuth } from '../context/AuthProvider';
+import { authErrorMessage } from '../domain/authErrors';
+import { NewPasswordForm } from './NewPasswordForm';
 import { useI18n } from '../../../shared/i18n/I18nProvider';
 
 /** Shared by the dedicated login page and the map's contextual account panel. */
 export function AccountForm({ showHeading = false }: { showHeading?: boolean } = {}) {
   const { t } = useI18n();
-  const { user, configured, loading, signIn, signUp, signOut } = useAuth();
+  const { user, configured, loading, recovering, signIn, signUp, signOut, requestPasswordReset } = useAuth();
   const id = useId();
   const [mode, setMode] = useState<'sign_in' | 'sign_up'>('sign_in');
   const [email, setEmail] = useState('');
@@ -43,7 +45,7 @@ export function AccountForm({ showHeading = false }: { showHeading?: boolean } =
         setMessage(
           hasSession
             ? 'Tạo tài khoản thành công. Bạn có thể quay lại bản đồ.'
-            : 'Đã gửi yêu cầu tạo tài khoản. Hãy kiểm tra email để xác nhận trước khi đăng nhập.',
+            : 'Hãy kiểm tra email để xác nhận. Nếu email này đã có tài khoản, mật khẩu cũ vẫn giữ nguyên: hãy đăng nhập hoặc chọn Quên mật khẩu.',
         );
       } else {
         await signIn(email.trim(), password);
@@ -51,14 +53,25 @@ export function AccountForm({ showHeading = false }: { showHeading?: boolean } =
       }
       setPassword('');
     } catch (cause) {
-      const detail = cause instanceof Error ? cause.message : '';
-      setError(
-        detail === 'Invalid login credentials'
-          ? 'Email hoặc mật khẩu chưa đúng. Vui lòng kiểm tra lại.'
-          : detail === 'Email not confirmed'
-            ? 'Hãy xác nhận email trước khi đăng nhập.'
-            : detail || 'Không thể xác thực tài khoản lúc này. Vui lòng thử lại.',
-      );
+      setError(authErrorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const forgotPassword = async () => {
+    setError('');
+    setMessage('');
+    if (!email.trim()) {
+      setError('Nhập email của bạn trước, rồi chọn Quên mật khẩu.');
+      return;
+    }
+    setBusy(true);
+    try {
+      await requestPasswordReset(email.trim());
+      setMessage('Nếu email này có tài khoản, bạn sẽ nhận được link đặt lại mật khẩu.');
+    } catch (cause) {
+      setError(authErrorMessage(cause));
     } finally {
       setBusy(false);
     }
@@ -71,8 +84,8 @@ export function AccountForm({ showHeading = false }: { showHeading?: boolean } =
     try {
       await signOut();
       setMessage('Đã đăng xuất.');
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể đăng xuất. Vui lòng thử lại.');
+    } catch {
+      setError('Không thể đăng xuất. Vui lòng thử lại.');
     } finally {
       setBusy(false);
     }
@@ -101,6 +114,14 @@ export function AccountForm({ showHeading = false }: { showHeading?: boolean } =
           </p>
         </div>
       </>
+    );
+
+  if (user && recovering)
+    return (
+      <div>
+        {heading}
+        <NewPasswordForm />
+      </div>
     );
 
   return (
@@ -211,6 +232,16 @@ export function AccountForm({ showHeading = false }: { showHeading?: boolean } =
                 </p>
               )}
             </div>
+            {!signingUp && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void forgotPassword()}
+                className="!mt-1 min-h-11 rounded-md text-sm font-semibold text-primary underline underline-offset-4 disabled:opacity-50"
+              >
+                {t('Quên mật khẩu?')}
+              </button>
+            )}
             {error && (
               <p
                 className="rounded-xl bg-red-50 dark:bg-red-500/10 px-4 py-3 text-sm leading-5 text-red-700 dark:text-red-300"

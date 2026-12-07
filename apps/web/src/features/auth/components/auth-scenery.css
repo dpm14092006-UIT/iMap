@@ -18,9 +18,6 @@
   background: var(--auth-night);
   color-scheme: dark;
 }
-.dark .imap-auth-canvas {
-  --auth-night: #071727;
-}
 
 .imap-auth-layout {
   position: relative;
