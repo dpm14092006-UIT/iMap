@@ -136,6 +136,14 @@
   outline: 2px solid var(--auth-accent);
   outline-offset: 2px;
 }
+/* Trình duyệt tô nền vàng khi tự điền, làm chữ sáng (nút Hiện) chìm mất: phủ lại nền tối. */
+.imap-auth-form input:-webkit-autofill,
+.imap-auth-form input:-webkit-autofill:hover,
+.imap-auth-form input:-webkit-autofill:focus {
+  box-shadow: 0 0 0 1000px #112d4a inset;
+  -webkit-text-fill-color: #f6fbff;
+  caret-color: #f6fbff;
+}
 .imap-auth-form button[type='submit'] {
   min-height: 50px;
   border-color: #a8ddff;
