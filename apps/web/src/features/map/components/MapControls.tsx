@@ -66,6 +66,7 @@ export function MapControls({
     <div
       className="flex flex-col divide-y divide-black/5 overflow-hidden rounded-xl bg-surface shadow-glass dark:shadow-glass-dark ring-1 ring-line dark:divide-white/10"
       role="group"
+      data-map-control-group
       aria-label={t('Điều khiển bản đồ')}
     >
       {(onToggle3d || (rotated && onResetNorth)) &&

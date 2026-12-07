@@ -46,6 +46,7 @@ export function AppShell({
         id="map"
         style={style}
         data-panel-open={sheet.inset ? 'true' : undefined}
+        data-panel-side={sheet.inset?.right ? 'right' : undefined}
         data-sheet={sheet.isFull ? 'full' : undefined}
         className={`${dark ? 'dark' : ''} relative h-[100dvh] overflow-hidden bg-surface-muted text-content`}
       >

@@ -112,15 +112,23 @@ main:has(.imap-explore-strip) .maplibregl-ctrl-top-right {
   main[data-panel-open='true'] .imap-explore-strip {
     display: none;
   }
-  main[data-panel-open='true'] > [data-map-controls] {
+  main[data-panel-side='right'] > [data-map-controls] {
     right: min(430px, 55vw);
   }
   /* Góc trên phải của bản đồ (bản đồ phụ Điều 20, thông báo nguồn nền) cũng né bảng bên phải. */
-  main[data-panel-open='true'] .maplibregl-ctrl-top-right {
+  main[data-panel-side='right'] .maplibregl-ctrl-top-right {
     right: calc(min(430px, 55vw) - 10px);
   }
 }
 @media (max-width: 767px) {
+  /* Bảng đang mở: xếp cụm nút hàng ngang cho thấp, không đè bản đồ phụ ở góc trên. */
+  main[data-panel-open='true'] [data-map-control-group] {
+    flex-direction: row;
+  }
+  main[data-panel-open='true'] [data-map-control-group] > * {
+    border-top-width: 0;
+    border-bottom-width: 0;
+  }
   .imap-quick-search > * {
     box-shadow: 0 2px 8px rgb(25 28 34 / 16%);
     border-radius: 12px;
