@@ -22,6 +22,10 @@ type AuthContextValue = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<boolean>;
   signOut: () => Promise<void>;
+  /** Người dùng vừa mở link đặt lại mật khẩu trong email, cần nhập mật khẩu mới. */
+  recovering: boolean;
+  requestPasswordReset: (email: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
   /**
    * Đăng ký việc chạy ngay trước khi đăng xuất (vẫn còn phiên để gọi Supabase), ví dụ xóa đăng ký
    * thông báo đẩy của máy này. Trả về hàm hủy đăng ký.
@@ -34,11 +38,17 @@ const AUTH_INIT_MAX_DELAY_MS = 1200;
 
 const isLoginPage = () => window.location.pathname.replace(/\/+$/, '') === '/login';
 
+/** Trang mà link trong email (xác nhận, đặt lại mật khẩu) quay về. */
+const emailRedirectUrl = () => `${window.location.origin}/login`;
+/** Đọc ngay lúc mở trang vì SDK xóa phần # sau khi nhận phiên. */
+const openedFromRecoveryLink = () => /[#&]type=recovery(&|$)/.test(window.location.hash);
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(supabaseConfigured);
+  const [recovering, setRecovering] = useState(openedFromRecoveryLink);
   const signOutTasks = useRef(new Set<SignOutTask>());
 
   useEffect(() => {
@@ -52,8 +62,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!active || !client) return;
           const {
             data: { subscription },
-          } = client.auth.onAuthStateChange((_event, nextSession) => {
+          } = client.auth.onAuthStateChange((event, nextSession) => {
             if (!active) return;
+            if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+            if (event === 'SIGNED_OUT') setRecovering(false);
             receivedAuthEvent = true;
             setSession(nextSession);
             setLoading(false);
@@ -104,7 +116,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = useCallback(async (email: string, password: string) => {
     const client = await getSupabaseClient();
     if (!client) throw new Error('Chức năng đăng nhập chưa được cấu hình trên máy chủ.');
-    const { data, error } = await client.auth.signUp({ email, password });
+    const { data, error } = await client.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: emailRedirectUrl() },
+    });
     if (error) throw error;
     if (data.session) setSession(data.session);
     return Boolean(data.session);
@@ -114,9 +130,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const client = await getSupabaseClient();
     if (!client) return;
     await runSignOutTasks(signOutTasks.current);
-    const { error } = await client.auth.signOut();
+    // Chỉ đăng xuất máy này; mặc định của Supabase là thu hồi phiên trên mọi thiết bị.
+    const { error } = await client.auth.signOut({ scope: 'local' });
     if (error) throw error;
     setSession(null);
+  }, []);
+
+  const requestPasswordReset = useCallback(async (email: string) => {
+    const client = await getSupabaseClient();
+    if (!client) throw new Error('Chức năng đăng nhập chưa được cấu hình trên máy chủ.');
+    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: emailRedirectUrl() });
+    if (error) throw error;
+  }, []);
+
+  const updatePassword = useCallback(async (password: string) => {
+    const client = await getSupabaseClient();
+    if (!client) throw new Error('Chức năng đăng nhập chưa được cấu hình trên máy chủ.');
+    const { error } = await client.auth.updateUser({ password });
+    if (error) throw error;
+    setRecovering(false);
   }, []);
 
   const onBeforeSignOut = useCallback((task: SignOutTask) => {
@@ -135,9 +167,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signOut,
+      recovering,
+      requestPasswordReset,
+      updatePassword,
       onBeforeSignOut,
     }),
-    [session, loading, signIn, signUp, signOut, onBeforeSignOut],
+    [
+      session,
+      loading,
+      signIn,
+      signUp,
+      signOut,
+      recovering,
+      requestPasswordReset,
+      updatePassword,
+      onBeforeSignOut,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

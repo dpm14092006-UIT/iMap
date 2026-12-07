@@ -101,3 +101,19 @@ describe('authentication bootstrap event ordering', () => {
     expect(client.realtime.setAuth).not.toHaveBeenCalled();
   });
 });
+
+describe('password recovery and sign-out', () => {
+  it('asks for a new password after a recovery link', async () => {
+    const { result, changed } = await setup();
+    act(() => changed('PASSWORD_RECOVERY', session('user')));
+    expect(result.current.recovering).toBe(true);
+  });
+
+  it('signs out this device only', async () => {
+    const { result, client } = await setup();
+    const signOut = vi.fn(async () => ({ error: null }));
+    Object.assign(client.auth, { signOut });
+    await act(() => result.current.signOut());
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+});

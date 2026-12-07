@@ -1,3 +1,4 @@
+import { iconTone } from '../../../shared/ui/iconTone';
 import type { CSSProperties } from 'react';
 import { Icon, type IconName } from '../../../shared/ui/Icon';
 import { useI18n } from '../../../shared/i18n/I18nProvider';
@@ -39,7 +40,7 @@ function ControlButton({ icon, label, onClick, className = '', pressed, iconStyl
       className={`grid h-11 w-11 place-items-center text-ink-soft transition hover:bg-brand-50 hover:text-brand-700 focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 dark:focus-visible:ring-indigo-400/40 active:scale-95 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white ${className}`}
     >
       <span className="grid place-items-center transition-transform duration-150" style={iconStyle}>
-        <Icon name={icon} size={20} />
+        <Icon name={icon} size={20} className={iconTone(icon)} />
       </span>
     </button>
   );

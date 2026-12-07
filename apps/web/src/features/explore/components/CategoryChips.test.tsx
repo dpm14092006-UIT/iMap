@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe('CategoryChips', () => {
-  it('colors every category icon from its POI catalog entry and preserves selection', () => {
+  it('colors every category icon with its own tone and preserves selection', () => {
     const onSelect = vi.fn();
     render(
       <I18nProvider>
@@ -31,10 +31,9 @@ describe('CategoryChips', () => {
 
     const iconColors = poiCategoryOrder.map((category) => {
       const chip = screen.getByRole('button', { name: poiCatalog[category].label });
-      const iconBox = chip.querySelector('span');
-      expect(iconBox).not.toBeNull();
-      expect(iconBox?.style.color).not.toBe('');
-      return iconBox!.style.color;
+      const tone = chip.querySelector('svg')?.getAttribute('class') ?? '';
+      expect(tone).toContain('text-');
+      return tone;
     });
     expect(new Set(iconColors).size).toBe(poiCategoryOrder.length);
 

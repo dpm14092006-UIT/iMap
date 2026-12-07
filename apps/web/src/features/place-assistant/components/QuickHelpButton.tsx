@@ -1,3 +1,4 @@
+import { iconTone } from '../../../shared/ui/iconTone';
 import { useState, type FormEvent } from 'react';
 import { useI18n } from '../../../shared/i18n/I18nProvider';
 import { Icon } from '../../../shared/ui/Icon';
@@ -38,9 +39,9 @@ export function QuickHelpButton({
           aria-haspopup="dialog"
           title={t('Hỗ trợ nhanh')}
           onClick={() => setOpen((current) => !current)}
-          className={`grid h-12 w-12 place-items-center rounded-full shadow-glass ring-1 ring-black/5 transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 active:scale-95 dark:shadow-glass-dark dark:ring-white/10 dark:focus-visible:ring-indigo-400/40 ${open ? 'bg-brand-700 text-white' : 'bg-brand-600 text-white hover:bg-brand-700'}`}
+          className={`grid h-12 w-12 place-items-center rounded-full shadow-glass ring-1 ring-black/5 transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 active:scale-95 dark:shadow-glass-dark dark:ring-white/10 dark:focus-visible:ring-indigo-400/40 bg-surface hover:bg-surface-muted`}
         >
-          <Icon name={open ? 'close' : 'sparkles'} size={22} />
+          <Icon name={open ? 'close' : 'lifebuoy'} size={22} className={iconTone(open ? 'close' : 'lifebuoy')} />
         </button>
       }
     >

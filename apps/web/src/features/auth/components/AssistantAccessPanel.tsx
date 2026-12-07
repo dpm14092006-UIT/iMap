@@ -1,3 +1,4 @@
+import { iconTone } from '../../../shared/ui/iconTone';
 import { SheetPanel } from '../../../shared/ui/SheetPanel';
 import { Icon } from '../../../shared/ui/Icon';
 import { useI18n } from '../../../shared/i18n/I18nProvider';
@@ -17,8 +18,8 @@ export function AssistantAccessPanel({ loading, onClose }: { loading: boolean; o
         </p>
       ) : (
         <div className="py-2">
-          <div className="mb-4 grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 dark:bg-indigo-400/10 text-brand-600 dark:text-indigo-300">
-            <Icon name="sparkles" size={23} />
+          <div className="mb-4">
+            <Icon name="sparkles" size={28} className={iconTone('sparkles')} />
           </div>
           <h2 className="text-lg font-bold tracking-tight text-content">
             {t('Đăng nhập để dùng trợ lý AI')}

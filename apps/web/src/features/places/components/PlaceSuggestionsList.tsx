@@ -1,3 +1,4 @@
+import { iconTone } from '../../../shared/ui/iconTone';
 import { useI18n } from '../../../shared/i18n/I18nProvider';
 import { Icon } from '../../../shared/ui/Icon';
 import { SuggestionPopup } from './SuggestionPopup';
@@ -112,8 +113,8 @@ export function PlaceSuggestionsList({ value, onChange, action, listPositionClas
                     role="option"
                     aria-selected={index === activeIndex}
                   >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/20 dark:text-brand-200">
-                      <Icon name="pin" size={17} />
+                    <span className="grid h-9 w-9 shrink-0 place-items-center">
+                      <Icon name="pin" size={19} className={iconTone('pin')} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold text-content">
