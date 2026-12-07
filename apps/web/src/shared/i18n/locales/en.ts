@@ -255,7 +255,6 @@ export const en: Record<string, string> = {
   'chuyến đi': 'trip',
   'Chỉ dẫn từng bước': 'Turn-by-turn directions',
   'Tiếp tục theo đường': 'Continue on the road',
-  'Ước tính': 'Estimate',
   Hủy: 'Cancel',
   'Chạm vào bản đồ để chọn': 'Tap the map to choose',
   'điểm đi': 'origin',

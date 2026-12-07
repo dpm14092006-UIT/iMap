@@ -41,7 +41,11 @@ export function QuickHelpButton({
           onClick={() => setOpen((current) => !current)}
           className={`grid h-12 w-12 place-items-center rounded-full shadow-glass ring-1 ring-black/5 transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 active:scale-95 dark:shadow-glass-dark dark:ring-white/10 dark:focus-visible:ring-indigo-400/40 bg-surface hover:bg-surface-muted`}
         >
-          <Icon name={open ? 'close' : 'lifebuoy'} size={22} className={iconTone(open ? 'close' : 'lifebuoy')} />
+          <Icon
+            name={open ? 'close' : 'lifebuoy'}
+            size={22}
+            className={iconTone(open ? 'close' : 'lifebuoy')}
+          />
         </button>
       }
     >
