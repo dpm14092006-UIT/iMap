@@ -17,7 +17,7 @@ export function SignAlertBanner({ alert, onClose, belowNavigationBanner }: Props
       role="alert"
       // Đặt ở nửa trên: phía dưới là bảng dẫn đường, đặt ở đó sẽ bị che mất.
       style={belowNavigationBanner ? { top: 'var(--sheet-top-inset)' } : undefined}
-      className="absolute left-1/2 top-[76px] z-[90] flex w-[min(440px,calc(100%-24px))] -translate-x-1/2 items-start gap-3 rounded-2xl border-2 border-amber-400 bg-surface p-3 shadow-float max-md:top-[136px]"
+      className="sign-alert absolute left-1/2 top-[76px] z-[90] flex w-[min(440px,calc(100%-24px))] -translate-x-1/2 items-start gap-3 rounded-2xl border-2 border-amber-400 bg-surface p-3 shadow-float max-md:top-[136px]"
     >
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-800 dark:bg-amber-400/20 dark:text-amber-200">
         <Icon name="warning" size={20} />

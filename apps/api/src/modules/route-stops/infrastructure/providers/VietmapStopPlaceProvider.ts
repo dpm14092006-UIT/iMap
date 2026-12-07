@@ -6,7 +6,7 @@ import { normalizeText } from '../../../places/domain/poiGeometry.js';
 import { matchesQueryName } from '../../../places/domain/poiRelevance.js';
 import type { StopPlaceProvider, StopSearchArea } from '../../application/ports/StopPlaceProvider.js';
 
-type Term = { keyword: string; categoryCodes: readonly string[] };
+type Term = { keyword: string; categoryCodes: readonly string[]; excludeName?: string };
 
 /**
  * Từ khóa và mã danh mục VietMap. Mã đã quan sát thật (01/12/2026, quanh Q1 TP.HCM); loại chưa chắc mã
@@ -19,14 +19,18 @@ const terms: Record<StopCategory, Term> = {
   pharmacy: { keyword: 'nhà thuốc', categoryCodes: [] },
   atm: { keyword: 'ATM', categoryCodes: [] },
   toilets: { keyword: 'nhà vệ sinh', categoryCodes: [] },
-  school: { keyword: 'trường', categoryCodes: [] },
-  hospital: { keyword: 'bệnh viện', categoryCodes: [] },
+  // Chỉ gửi từ khóa "trường" thì VietMap trả quảng trường, cửa hàng "Trường ..."; phải lọc bằng mã.
+  school: {
+    keyword: 'trường',
+    categoryCodes: ['13002', '13003', '13004', '13005', '13006', '13007', '13008', '13009', '13010', '13015'],
+  },
+  hospital: { keyword: 'bệnh viện', categoryCodes: ['7003'], excludeName: 'thú y' },
   parking: { keyword: 'bãi giữ xe', categoryCodes: [] },
   park: { keyword: 'công viên', categoryCodes: [] },
   library: { keyword: 'thư viện', categoryCodes: [] },
   bus_stop: { keyword: 'trạm xe buýt', categoryCodes: [] },
-  train_station: { keyword: 'ga', categoryCodes: [] },
-  rest_area: { keyword: 'trạm dừng chân', categoryCodes: [] },
+  train_station: { keyword: 'ga', categoryCodes: ['11010'] },
+  rest_area: { keyword: 'trạm dừng chân', categoryCodes: ['10006'] },
 };
 
 /** VietMap Autocomplete chỉ nhận vòng tròn tối đa 5 km. */
@@ -59,6 +63,7 @@ export class VietmapStopPlaceProvider implements StopPlaceProvider {
             .filter(
               (candidate) => term.categoryCodes.length > 0 || matchesQueryName(candidate.name, term.keyword),
             )
+            .filter((candidate) => !term.excludeName || !matchesQueryName(candidate.name, term.excludeName))
             .sort((a, b) => (a.distanceM ?? Infinity) - (b.distanceM ?? Infinity))
         : [],
     );

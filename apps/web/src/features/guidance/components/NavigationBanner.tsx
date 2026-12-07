@@ -74,15 +74,19 @@ export function NavigationBanner({
   const { setSheet, setTopOverlayInset } = useShell();
   const root = useRef<HTMLElement>(null);
   const visible = status !== 'idle';
-  const reportsHeight = visible && isMobile && !atTop;
+  const reportsInset = visible && !atTop;
 
-  // Điện thoại: báo chiều cao banner (như bảng kéo) để nút bản đồ và khung zoom tuyến né lên trên.
+  // Báo phần bản đồ bị che để khung zoom tuyến né ra: điện thoại ở đáy (nút bản đồ cũng né), màn lớn ở bên trái.
   useEffect(() => {
     const element = root.current;
-    if (!reportsHeight || !element) return;
+    if (!reportsInset || !element) return;
     const measure = () => {
       const bottom = element.offsetHeight + 12;
-      setSheet({ height: `${bottom}px`, isFull: false, inset: { left: 0, bottom } });
+      setSheet(
+        isMobile
+          ? { height: `${bottom}px`, isFull: false, inset: { left: 0, bottom } }
+          : { height: null, isFull: false, inset: { left: element.offsetWidth + 12, bottom: 0 } },
+      );
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -91,7 +95,7 @@ export function NavigationBanner({
       observer.disconnect();
       setSheet({ height: null, isFull: false, inset: null });
     };
-  }, [reportsHeight, setSheet]);
+  }, [reportsInset, isMobile, setSheet]);
 
   useLayoutEffect(() => {
     const element = root.current;
@@ -128,12 +132,12 @@ export function NavigationBanner({
     <section
       ref={root}
       data-nav-banner=""
-      className={`absolute left-3 right-3 z-50 animate-fade-in overflow-hidden rounded-xl ${atTop ? 'top-3' : 'bottom-[calc(12px+env(safe-area-inset-bottom))]'} bg-brand-800 text-white shadow-glass dark:shadow-glass-dark ring-1 ring-white/15 md:left-1/2 md:right-auto md:w-[420px] md:-translate-x-1/2`}
+      className={`absolute left-3 right-3 z-50 animate-fade-in overflow-hidden rounded-xl ${atTop ? 'top-3' : 'max-md:bottom-[calc(12px+env(safe-area-inset-bottom))] md:top-3'} bg-brand-800 text-white shadow-glass dark:shadow-glass-dark ring-1 ring-white/15 md:right-auto md:w-[360px] lg:w-[400px]`}
       aria-label={t('Điều hướng chuyến đi')}
       aria-live="polite"
     >
       <div
-        className={`flex items-center gap-2 px-4 py-2 text-[11px] font-bold tracking-[.1em] ${offRoute ? 'bg-amber-400/20 text-amber-200' : 'bg-white/10 text-white/80'}`}
+        className={`flex items-center gap-2 px-4 py-2 max-md:py-0.5 text-[11px] font-bold tracking-[.1em] ${offRoute ? 'bg-amber-400/20 text-amber-200' : 'bg-white/10 text-white/80'}`}
       >
         <span
           className={`h-2 w-2 rounded-full ${offRoute ? 'bg-amber-400' : status === 'arrived' ? 'bg-brand-200' : 'bg-brand-300'}`}
@@ -157,16 +161,16 @@ export function NavigationBanner({
           </button>
         )}
       </div>
-      <div className="flex items-center gap-3 px-4 py-3">
+      <div className="flex items-center gap-3 px-4 py-3 max-md:px-3 max-md:py-2">
         {isGuiding && (
-          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/15 text-white ring-1 ring-white/20">
-            <span className="text-[38px] leading-none" aria-hidden="true">
+          <span className="grid h-16 w-16 max-md:h-12 max-md:w-12 shrink-0 place-items-center rounded-2xl bg-white/15 text-white ring-1 ring-white/20">
+            <span className="text-[38px] leading-none max-md:text-[28px]" aria-hidden="true">
               {maneuverArrow(instruction?.sign)}
             </span>
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-lg font-extrabold leading-6">
+          <p className="text-lg font-extrabold leading-6 max-md:text-base max-md:leading-5">
             {offRoute
               ? t('Bạn đang rời khỏi lộ trình')
               : status === 'arrived'
@@ -215,7 +219,7 @@ export function NavigationBanner({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 border-t border-white/10 px-2 py-2.5">
+      <div className="flex flex-wrap gap-1.5 border-t border-white/10 px-2 py-2.5 max-md:py-1.5">
         {(offRoute || status === 'error') && (
           <button
             type="button"

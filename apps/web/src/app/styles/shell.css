@@ -130,3 +130,11 @@ main:has(.imap-explore-strip) .maplibregl-ctrl-top-right {
 .imap-topbar summary::-webkit-details-marker {
   display: none;
 }
+
+/* Màn lớn đang dẫn đường: thẻ chỉ dẫn chiếm góc trên trái, nên cảnh báo xuống đáy để không đè lên nhau. */
+@media (min-width: 768px) {
+  main:has(> [data-nav-banner]) :is(.route-alert, .sign-alert) {
+    top: auto !important;
+    bottom: 64px;
+  }
+}

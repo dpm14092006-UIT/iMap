@@ -58,15 +58,27 @@ describe('VietMap stop places', () => {
 
   it('keeps only names containing the keyword when the category has no VietMap code', async () => {
     const provider = fakeProvider([
-      candidate('a', 'Bệnh Viện Quận 4', 300),
+      candidate('a', 'Thư Viện Quận 4', 300),
       candidate('b', 'Khu Phố Bên Kia', 200),
     ]);
-    const places = await new VietmapStopPlaceProvider(provider).search('hospital', {
+    const places = await new VietmapStopPlaceProvider(provider).search('library', {
       centers: [center],
       radiusMeters: 2000,
     });
-    expect(places.map((place) => place.name)).toEqual(['Bệnh Viện Quận 4']);
+    expect(places.map((place) => place.name)).toEqual(['Thư Viện Quận 4']);
     expect(provider.locate).toHaveBeenCalledTimes(1);
+  });
+
+  it('filters schools by VietMap codes and drops animal hospitals', async () => {
+    const provider = fakeProvider([
+      candidate('vet', 'Bệnh Viện Thú Y', 100),
+      candidate('h', 'Bệnh Viện Quận 4', 200),
+    ]);
+    const stops = new VietmapStopPlaceProvider(provider);
+    const area = { centers: [center], radiusMeters: 2000 };
+    expect((await stops.search('hospital', area)).map((place) => place.id)).toEqual(['vietmap-h']);
+    await stops.search('school', area);
+    expect(provider.search.mock.calls[1]![0].categoryCodes).toContain('13008');
   });
 
   it('caps the radius at 5 km, drops far rows and limits billed Place lookups', async () => {

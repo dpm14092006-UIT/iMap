@@ -25,15 +25,23 @@ export function useCurrentLocation() {
           reject(new Error('Thiết bị này không hỗ trợ định vị.'));
           return;
         }
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            const point = { lat: position.coords.latitude, lng: position.coords.longitude };
-            setLocation(point);
-            resolve({ point, accuracyMeters: Math.round(position.coords.accuracy) });
-          },
-          (error) => reject(new Error(geolocationErrorMessage(error))),
-          { enableHighAccuracy: true, timeout: 9000 },
-        );
+        const read = (options: PositionOptions, onError: PositionErrorCallback) =>
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              const point = { lat: position.coords.latitude, lng: position.coords.longitude };
+              setLocation(point);
+              resolve({ point, accuracyMeters: Math.round(position.coords.accuracy) });
+            },
+            onError,
+            options,
+          );
+        const fail = (error: GeolocationPositionError) => reject(new Error(geolocationErrorMessage(error)));
+        // Máy không có chip GPS (laptop) hoặc đang trong nhà thường không kịp lấy vị trí chính xác cao:
+        // thử lại bằng định vị Wi-Fi/mạng trước khi báo lỗi.
+        read({ enableHighAccuracy: true, maximumAge: 10_000, timeout: 9000 }, (error) => {
+          if (error.code === error.PERMISSION_DENIED) fail(error);
+          else read({ enableHighAccuracy: false, maximumAge: 30_000, timeout: 10_000 }, fail);
+        });
       }),
     [],
   );
