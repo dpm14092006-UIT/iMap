@@ -29,6 +29,18 @@ describe('tìm trạm sạc trong danh sách nhập sẵn', () => {
     expect(remote.search).toHaveBeenCalled();
   });
 
+  it('quanh đây: khi vượt giới hạn chỉ lấy các trạm gần nhất', async () => {
+    const stations = [4, 1, 3, 2].map((i) => station(`${i}`, 10.7 + i * 0.001));
+    const results = await new SearchPoisNearbyUseCase(provider(), directory(stations)).execute({
+      lat: 10.7,
+      lng: 106.7,
+      category: 'ev',
+      radiusM: 2000,
+      limit: 2,
+    });
+    expect(results.map((item) => item.name)).toEqual(['1', '2']);
+  });
+
   it('dọc tuyến: khi vượt giới hạn vẫn trải cả tuyến và xếp theo vị trí', async () => {
     const stations = [
       ...[0, 1, 2, 3, 4].map((i) => station(`đầu ${i}`, 10.701 + i * 0.001)),
