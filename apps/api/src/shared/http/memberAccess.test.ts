@@ -26,6 +26,7 @@ const protectedEndpoints = [
   ['POST', '/api/traffic-reports/analyze-image'],
   ['POST', '/api/traffic-signs/along-route'],
   ['POST', '/api/traffic-signs'],
+  ['POST', '/api/traffic-signs/00000000-0000-4000-8000-000000000000/report'],
 ] as const;
 describe('member access on the actual application', () => {
   it('does not expose retired speech recognition endpoints', async () => {

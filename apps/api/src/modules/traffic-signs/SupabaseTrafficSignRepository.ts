@@ -16,6 +16,7 @@ export interface TrafficSignRepository {
   listAlongRoute(path: [number, number][], accessToken: string): Promise<TrafficSignDto[]>;
   create(input: TrafficSignInput, accessToken: string): Promise<TrafficSignDto>;
   remove(id: string, accessToken: string): Promise<void>;
+  report(id: string, accessToken: string): Promise<void>;
 }
 
 /** Biển báo lưu trong Postgres/PostGIS (migration 0012). */
@@ -51,6 +52,11 @@ export class SupabaseTrafficSignRepository implements TrafficSignRepository {
     if (error) throw this.toAppError(error);
   }
 
+  async report(id: string, accessToken: string): Promise<void> {
+    const { error } = await this.clients.create(accessToken).rpc('report_traffic_sign', { p_id: id });
+    if (error) throw this.toAppError(error);
+  }
+
   private toDto(row: DbTrafficSign): TrafficSignDto {
     return {
       id: row.id,
@@ -65,7 +71,7 @@ export class SupabaseTrafficSignRepository implements TrafficSignRepository {
 
   private toAppError(error: { code?: string; message?: string }): AppError {
     if (error.code === 'P0001' && error.message?.includes('TRAFFIC_SIGN_RATE_LIMIT'))
-      return new AppError(429, 'TRAFFIC_SIGN_RATE_LIMIT', 'Bạn đã lưu quá nhiều biển báo trong một giờ.');
+      return new AppError(429, 'TRAFFIC_SIGN_RATE_LIMIT', 'Bạn đã gửi quá nhiều biển báo trong một giờ.');
     if (error.code === 'P0002') return new AppError(404, 'SIGN_NOT_FOUND', 'Không tìm thấy biển báo');
     if (error.code === '42501') return new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập lại');
     if (error.code === '22023' || error.code === '23514')

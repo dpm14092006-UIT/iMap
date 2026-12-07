@@ -38,6 +38,9 @@ export function SignPanel(props: SignPanelProps) {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [saved, setSaved] = useState<TrafficSignDto | null>(null);
+  /** Biển đang chờ bấm lần hai để báo sai, tránh chạm nhầm khi đang đi. */
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [listNotice, setListNotice] = useState('');
   const analysis = useRef<AbortController | null>(null);
   useEffect(() => () => analysis.current?.abort(), []);
 
@@ -138,6 +141,25 @@ export function SignPanel(props: SignPanelProps) {
       props.onChanged();
     } catch (cause) {
       fail(cause, 'Không xóa được biển báo.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const report = async (id: string) => {
+    if (confirming !== id) {
+      setConfirming(id);
+      return;
+    }
+    setConfirming(null);
+    setBusy(true);
+    setListNotice('');
+    try {
+      await trafficSignsApi.report(id, accessToken);
+      setListNotice('Cảm ơn bạn. Biển này sẽ không còn nhắc bạn nữa.');
+      props.onChanged();
+    } catch (cause) {
+      setListNotice(cause instanceof Error ? cause.message : 'Không gửi được báo cáo biển báo.');
     } finally {
       setBusy(false);
     }
@@ -264,6 +286,11 @@ export function SignPanel(props: SignPanelProps) {
       )}
 
       <h3 className="mb-1.5 mt-4 text-[12px] font-bold text-content">{t('Biển báo trên tuyến hiện tại')}</h3>
+      {listNotice && (
+        <p className="mb-1.5 text-[11px] font-medium text-content-muted" role="status">
+          {t(listNotice)}
+        </p>
+      )}
       {!props.hasRoute ? (
         <p className="text-[11px] text-content-subtle">{t('Chọn một tuyến để xem biển báo dọc đường.')}</p>
       ) : props.failed ? (
@@ -285,6 +312,14 @@ export function SignPanel(props: SignPanelProps) {
                   km: (progressMeters / 1000).toFixed(1),
                 })}
               </p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void report(sign.id)}
+                className="mt-1 min-h-11 rounded-lg text-[11px] font-semibold text-red-700 underline underline-offset-4 disabled:opacity-50 dark:text-red-300"
+              >
+                {confirming === sign.id ? t('Bấm lần nữa để báo') : t('Biển sai hoặc đã gỡ')}
+              </button>
             </li>
           ))}
         </ul>

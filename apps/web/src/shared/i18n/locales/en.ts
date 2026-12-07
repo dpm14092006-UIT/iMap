@@ -1045,7 +1045,7 @@ export const en: Record<string, string> = {
   'Chưa tải được dữ liệu biển báo lúc này': 'Road sign data is unavailable right now',
   'Chưa ai thêm biển báo trên tuyến này.': 'No road signs have been added on this route.',
   '{category} · cách điểm xuất phát {km} km': '{category} · {km} km from the start',
-  'Bạn đã lưu quá nhiều biển báo trong một giờ.': 'You saved too many road signs within an hour.',
+  'Bạn đã gửi quá nhiều biển báo trong một giờ.': 'You sent too many road sign updates within an hour.',
   'Không tìm thấy biển báo': 'Road sign not found',
   'Thông tin biển báo không hợp lệ': 'Invalid road sign details',
   'Vui lòng đăng nhập để dùng tính năng biển báo': 'Please sign in to use road signs',
@@ -1062,4 +1062,9 @@ export const en: Record<string, string> = {
   'Bạn thử quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.': 'Too many attempts. Please wait a few minutes.',
   'Mật khẩu mới phải khác mật khẩu cũ.': 'The new password must differ from the old one.',
   'Mật khẩu quá yếu. Hãy dùng mật khẩu dài và khó đoán hơn.': 'Password too weak. Use a longer, harder one.',
+  'Biển sai hoặc đã gỡ': 'Wrong or removed sign',
+  'Bấm lần nữa để báo': 'Tap again to report',
+  'Cảm ơn bạn. Biển này sẽ không còn nhắc bạn nữa.':
+    'Thank you. You will no longer be alerted about this sign.',
+  'Không gửi được báo cáo biển báo.': 'Could not report this sign.',
 };
