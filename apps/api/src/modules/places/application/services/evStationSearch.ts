@@ -103,7 +103,8 @@ const DUPLICATE_RADIUS_M = 100;
 
 /**
  * Gộp trạm trong danh sách nhập sẵn với kết quả nhà cung cấp: bỏ kết quả nhà cung cấp nằm trong 100 m
- * của một trạm nhập sẵn, xếp theo `sortBy`, và nếu vượt `limit` thì lấy đều dọc danh sách đã xếp.
+ * của một trạm nhập sẵn rồi xếp theo `sortBy`. Nếu vượt `limit`: quanh một tâm thì lấy các trạm gần nhất,
+ * dọc tuyến thì lấy đều để trải cả tuyến.
  */
 export function mergeEvResults(
   local: PoiResult[],
@@ -117,6 +118,6 @@ export function mergeEvResults(
   const key = (poi: PoiResult) =>
     sortBy === 'route' ? poi.positionAlongRouteM : (poi.distanceFromCenterM ?? 0);
   const all = [...local, ...extra].sort((a, b) => key(a) - key(b));
-  if (all.length <= limit) return all;
+  if (sortBy === 'center' || all.length <= limit) return all.slice(0, limit);
   return Array.from({ length: limit }, (_, i) => all[Math.floor((i * all.length) / limit)]!);
 }
