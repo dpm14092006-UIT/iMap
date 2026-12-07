@@ -30,5 +30,10 @@ export function createTrafficSignsRouter(
     await repository.remove(id, requireToken(req));
     res.json({ data: { id } });
   });
+  router.post('/:id/report', requireAuth(), async (req, res) => {
+    const id = trafficSignIdSchema.parse(String(req.params.id));
+    await repository.report(id, requireToken(req));
+    res.json({ data: { id } });
+  });
   return router;
 }

@@ -34,6 +34,13 @@ export class TrafficSignsApiClient {
       accessToken,
     });
   }
+
+  /** Báo biển sai hoặc đã gỡ. */
+  report(id: string, accessToken: string) {
+    return this.http.post<{ id: string }>(`/traffic-signs/${encodeURIComponent(id)}/report`, undefined, {
+      accessToken,
+    });
+  }
 }
 
 export const trafficSignsApi = new TrafficSignsApiClient(httpClient);
