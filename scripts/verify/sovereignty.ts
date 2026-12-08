@@ -1090,6 +1090,7 @@ async function visualGate(gate: Gate) {
           overlays: { traffic: false, incidents: false, terrain: false },
           pois: [],
           highlightedPoiId: null,
+          signs: [],
           view3d: false,
         });
         // Mức zoom của khung nhìn theo ô 256 px; MapLibre dùng ô 512 px nên cùng tỉ lệ là zoom − 1.
