@@ -11,6 +11,7 @@ import { MaplibreCamera } from './maplibre/MaplibreCamera';
 import { FocusPin, LocationMarker, PoiMarkers } from './maplibre/markers';
 import { Map3D } from './maplibre/Map3D';
 import { ALTERNATIVE_ROUTE_LAYER, RouteLayer } from './maplibre/RouteLayer';
+import { SignMarkers } from './maplibre/signMarkers';
 import { SunLight } from './maplibre/SunLight';
 import { TrafficLayers } from './maplibre/TrafficLayers';
 import { VietnamInset } from './maplibre/VietnamInset';
@@ -31,6 +32,7 @@ export class MaplibreMapController implements MapController {
   private readonly routeLayer: RouteLayer;
   private readonly traffic: TrafficLayers;
   private readonly pois: PoiMarkers;
+  private readonly signs: SignMarkers;
   private readonly location: LocationMarker;
   private readonly focus: FocusPin;
   private readonly map3d: Map3D;
@@ -94,6 +96,7 @@ export class MaplibreMapController implements MapController {
     this.traffic = new TrafficLayers(this.map, language);
     this.routeLayer = new RouteLayer(this.map, language, handlers.onSelectRoute);
     this.pois = new PoiMarkers(this.map, handlers.onPoiClick);
+    this.signs = new SignMarkers(this.map);
     this.focus = new FocusPin(this.map);
     this.location = new LocationMarker(this.map);
     this.playbackMarker = new LocationMarker(this.map);
@@ -124,6 +127,7 @@ export class MaplibreMapController implements MapController {
     this.traffic.setVisibility(data.overlays);
     this.map.getContainer().classList.toggle('is-picking', data.isPicking);
     this.pois.update(data.pois, data.highlightedPoiId);
+    this.signs.update(data.signs, data.language);
     this.apply3d(data);
     this.inset.setSuspended(data.isNavigating);
     this.sun.set(data.lightTime);
@@ -244,6 +248,7 @@ export class MaplibreMapController implements MapController {
     this.routeLayer.destroy();
     this.traffic.destroy();
     this.pois.clear();
+    this.signs.destroy();
     this.focus.destroy();
     this.location.destroy();
     this.playbackMarker.destroy();

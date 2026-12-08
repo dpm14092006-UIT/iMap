@@ -1,3 +1,4 @@
+import { speedLimitAt, type SignOnRoute } from './SignAheadDetector';
 import type { TrafficSignDto } from '@routetwin/shared';
 import { describe, expect, it } from 'vitest';
 import { RoutePath } from '../../guidance/domain/RoutePath';
@@ -54,5 +55,20 @@ describe('nextSignAhead', () => {
   it('skips announced and already passed signs', () => {
     expect(nextSignAhead(onRoute, first - 100, new Set(['first']))?.sign.id).toBe('second');
     expect(nextSignAhead(onRoute, first + 50, new Set())?.sign.id).toBe('second');
+  });
+});
+
+describe('speedLimitAt', () => {
+  const at = (progressMeters: number, label: string) => ({ progressMeters, sign: { label } }) as SignOnRoute;
+  const signs = [at(100, 'Tốc độ tối đa 50 km/h'), at(900, 'Cấm đỗ xe'), at(1500, 'Giới hạn tốc độ 40 km/h')];
+
+  it('lấy biển tốc độ gần nhất đã đi qua', () => {
+    expect(speedLimitAt(signs, 50)).toBeNull();
+    expect(speedLimitAt(signs, 1000)).toBe(50);
+    expect(speedLimitAt(signs, 1600)).toBe(40);
+  });
+
+  it('qua biển quá xa thì ẩn', () => {
+    expect(speedLimitAt(signs, 3600)).toBeNull();
   });
 });

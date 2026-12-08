@@ -51,3 +51,22 @@ export function nextSignAhead(
   }
   return null;
 }
+
+/** Dữ liệu biển còn thưa: qua biển tốc độ quá xa thì không còn chắc giới hạn đó, nên ẩn. */
+export const SPEED_LIMIT_VALID_METERS = 2000;
+
+export function speedLimitOf(label: string): number | null {
+  const value = /tốc độ(?! tối thiểu)\D*(\d{1,3})\s*km/i.exec(label)?.[1];
+  return value ? Number(value) : null;
+}
+
+/** Giới hạn tốc độ của biển gần nhất vừa đi qua; `null` khi không biết. */
+export function speedLimitAt(signs: SignOnRoute[], progressMeters: number): number | null {
+  for (let index = signs.length - 1; index >= 0; index -= 1) {
+    const { sign, progressMeters: at } = signs[index]!;
+    const limit = speedLimitOf(sign.label);
+    if (limit === null || at > progressMeters) continue;
+    return progressMeters - at <= SPEED_LIMIT_VALID_METERS ? limit : null;
+  }
+  return null;
+}

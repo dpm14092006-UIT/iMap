@@ -1004,6 +1004,7 @@ export const en: Record<string, string> = {
   'bộ lọc từ khóa hiểu là {label}': 'keyword filter understood: {label}',
   'Biển báo': 'Road signs',
   'Biển cấm': 'Prohibitory sign',
+  'Giới hạn tốc độ {limit} km/h': 'Speed limit {limit} km/h',
   'Biển cảnh báo': 'Warning sign',
   'Biển hiệu lệnh': 'Mandatory sign',
   'Biển chỉ dẫn': 'Information sign',

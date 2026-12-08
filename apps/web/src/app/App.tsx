@@ -84,6 +84,8 @@ const VIETNAM_CENTER: LatLng = { lat: 16, lng: 108 };
  * Trạng thái dùng chung (tuyến đang vẽ, panel đang mở, vị trí GPS) nằm ở đây; mỗi luồng điều phối
  * nhiều feature nằm trong một hook của `app/flows`, logic riêng của từng chức năng nằm trong feature đó.
  */
+const NO_SIGNS: never[] = [];
+
 export function App() {
   const { t } = useI18n();
   const routeApi = useMemo(() => new RouteApiClient(), []);
@@ -210,6 +212,7 @@ export function App() {
     soundEnabled: () => navigationAudio.enabled,
     paused: Boolean(routeAlert.alert),
   });
+  const mapSigns = useMemo(() => signAlerts.onRoute.map((item) => item.sign), [signAlerts.onRoute]);
   useRecentRouteEndpoints(activeRoute);
 
   // --- Bản đồ, panel và địa điểm đang chọn ---
@@ -426,6 +429,7 @@ export function App() {
           overlays={overlays}
           pois={mapCleared ? [] : explorer.visiblePois}
           highlightedPoiId={explorer.highlightedId}
+          signs={mapCleared ? NO_SIGNS : mapSigns}
           onMapClick={handleMapClick}
           onSelectRoute={directions.chooseRoute}
           onPoiClick={explorer.selectById}
@@ -522,6 +526,7 @@ export function App() {
         <Speedometer
           speedKph={navigation.speedKph}
           hasGpsFix={navigationStatus === 'navigating' && !navigation.error}
+          speedLimitKph={signAlerts.speedLimitKph}
           belowBanner={activePanel !== null}
         />
       )}
