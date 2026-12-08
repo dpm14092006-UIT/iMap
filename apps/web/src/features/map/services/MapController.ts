@@ -1,4 +1,5 @@
 import type { LatLng } from '../../../shared/geo/types';
+import type { TrafficSignDto } from '@routetwin/shared';
 import type { Language } from '../../../shared/i18n/translate';
 import type { Poi } from '../../explore/types';
 import type { RoutePlan } from '../../routing/types';
@@ -37,6 +38,8 @@ export type MapControllerData = {
   overlays: MapOverlays;
   pois: Poi[];
   highlightedPoiId: string | null;
+  /** Biển báo trên tuyến đang vẽ. */
+  signs: readonly TrafficSignDto[];
   /** Chế độ 3D: nghiêng bản đồ, dẫn đường xoay theo hướng đi, địa hình/toà nhà khối khi nguồn cho phép. */
   view3d: boolean;
   /** 4D: mốc thời gian (ms) để mô phỏng ánh sáng mặt trời; null = ánh sáng mặc định. */

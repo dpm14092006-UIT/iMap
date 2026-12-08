@@ -211,6 +211,7 @@ try {
       overlays: { traffic: true, incidents: true, terrain: false },
       pois: [],
       highlightedPoiId: null,
+      signs: [],
       view3d: false,
       lightTime: null,
     };

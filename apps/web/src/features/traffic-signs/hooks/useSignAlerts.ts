@@ -8,7 +8,7 @@ import type { NavigationStatus } from '../../guidance/types';
 import { playAlertFeedback, showLocalSystemNotification } from '../../notifications/services/alertFeedback';
 import type { RoutePlan } from '../../routing/types';
 import { trafficSignsApi } from '../api/trafficSignsApi';
-import { nextSignAhead, signsOnRoute } from '../domain/SignAheadDetector';
+import { nextSignAhead, signsOnRoute, speedLimitAt } from '../domain/SignAheadDetector';
 
 /** Đang dẫn đường thì hỏi lại định kỳ để nhận biển người khác vừa thêm. */
 const REFRESH_MS = 3 * 60_000;
@@ -146,6 +146,8 @@ export function useSignAlerts(options: Options) {
     alert: paused ? null : alert,
     dismiss: useCallback(() => setAlert(null), []),
     onRoute,
+    speedLimitKph:
+      status === 'navigating' && path ? speedLimitAt(onRoute, progressRatio * path.totalMeters) : null,
     loading: Boolean(routeId) && loaded?.routeId !== routeId && !failed,
     failed,
     refresh,

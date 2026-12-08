@@ -597,3 +597,60 @@
   border-top-color: #1e293b;
   border-bottom-color: #1e293b;
 }
+
+/* Biển báo dọc tuyến: hình và màu theo nhóm biển. */
+.routetwin-map .routetwin-sign-marker {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+}
+.routetwin-sign-marker span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #ffffff;
+  border-radius: 6px;
+  background: #64748b;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.routetwin-sign-marker.prohibition span {
+  border: 3px solid #dc2626;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #111827;
+}
+.routetwin-sign-marker.mandatory span {
+  border-radius: 50%;
+  background: #1d4ed8;
+}
+.routetwin-sign-marker.information span {
+  background: #1d4ed8;
+}
+/* Tam giác vàng viền đỏ. */
+.routetwin-sign-marker.warning span {
+  border: 0;
+  border-radius: 0;
+  background: #dc2626;
+  box-shadow: none;
+  clip-path: polygon(50% 0, 100% 92%, 0 92%);
+  position: relative;
+  isolation: isolate;
+  color: #111827;
+  padding-top: 5px;
+  box-sizing: border-box;
+}
+.routetwin-sign-marker.warning span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #facc15;
+  clip-path: polygon(50% 15%, 87% 84%, 13% 84%);
+}

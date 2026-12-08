@@ -6,6 +6,8 @@ import './Speedometer.css';
 type SpeedometerProps = {
   speedKph: number | null;
   hasGpsFix: boolean;
+  /** Giới hạn tốc độ đoạn đang đi (từ biển báo); `null` khi không biết. */
+  speedLimitKph?: number | null;
   /** Điện thoại: né banner chỉ dẫn khi banner chuyển lên trên bảng báo cáo. */
   belowBanner?: boolean;
 };
@@ -28,7 +30,12 @@ const ticks = Array.from({ length: 23 }, (_, index) => {
 });
 
 /** Chỉ hiển thị số đo GPS; hiệu ứng chạy cục bộ, không vẽ lại bản đồ mỗi khung hình. */
-export function Speedometer({ speedKph, hasGpsFix, belowBanner = false }: SpeedometerProps) {
+export function Speedometer({
+  speedKph,
+  hasGpsFix,
+  speedLimitKph = null,
+  belowBanner = false,
+}: SpeedometerProps) {
   const { t } = useI18n();
   const gradientId = useId();
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -39,10 +46,14 @@ export function Speedometer({ speedKph, hasGpsFix, belowBanner = false }: Speedo
   const valueRef = useRef<HTMLSpanElement>(null);
   const ratio = Math.min(speed ?? 0, MAX_DIAL_SPEED) / MAX_DIAL_SPEED;
   const angle = ((135 + 270 * ratio) * Math.PI) / 180;
-  const label =
+  const speedLabel =
     speed === null
       ? t('Đang chờ tín hiệu GPS để đo tốc độ')
       : t('Tốc độ GPS hiện tại: {speed} km/h', { speed: Math.round(speed) });
+  const label =
+    speedLimitKph === null
+      ? speedLabel
+      : `${speedLabel}. ${t('Giới hạn tốc độ {limit} km/h', { limit: speedLimitKph })}`;
 
   useLayoutEffect(() => {
     let frame = 0;
@@ -142,6 +153,11 @@ export function Speedometer({ speedKph, hasGpsFix, belowBanner = false }: Speedo
         </span>
         <span className="speedometer__unit">km/h</span>
       </div>
+      {speedLimitKph !== null && (
+        <span className="speedometer__limit" aria-hidden="true">
+          {speedLimitKph}
+        </span>
+      )}
       <span
         className={`speedometer__signal ${hasGpsFix ? 'speedometer__signal--connected' : ''}`}
         aria-hidden="true"

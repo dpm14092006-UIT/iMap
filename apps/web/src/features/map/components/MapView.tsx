@@ -1,4 +1,4 @@
-import type { TrafficReportBounds } from '@routetwin/shared';
+import type { TrafficReportBounds, TrafficSignDto } from '@routetwin/shared';
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { LatLng } from '../../../shared/geo/types';
 import { useI18n } from '../../../shared/i18n/I18nProvider';
@@ -25,6 +25,8 @@ type MapViewProps = {
   /** Địa điểm đang hiển thị từ chức năng khám phá / tìm dọc tuyến. */
   pois: Poi[];
   highlightedPoiId: string | null;
+  /** Biển báo trên tuyến (chỉ thành viên mới có). */
+  signs: readonly TrafficSignDto[];
   controllerRef: MutableRefObject<MapController | null>;
   /** Bản đồ vừa gắn xong (MapLibre tải bất đồng bộ, có thể chậm). */
   onReady?: () => void;
@@ -54,6 +56,7 @@ export function MapView({
   overlays,
   pois,
   highlightedPoiId,
+  signs,
   controllerRef,
   onReady,
   onMapClick,
@@ -126,6 +129,7 @@ export function MapView({
       overlays,
       pois,
       highlightedPoiId,
+      signs,
       view3d,
       lightTime,
     });
@@ -145,6 +149,7 @@ export function MapView({
     overlays,
     pois,
     highlightedPoiId,
+    signs,
     view3d,
     lightTime,
   ]);
