@@ -4,7 +4,7 @@
 
 ![Ba phương án từ Chợ Bến Thành đến Dinh Độc Lập trên iMap](assets/imap-cover.png)
 
-[Web production](https://i-map-zzzf.vercel.app/) · [API health](https://i-map-one.vercel.app/api/health) · [Tài liệu API](#api-rest) · [GitHub Issues](https://github.com/dpm14092006-UIT/iMap/issues)
+[Web production](https://i-map-zzzf.vercel.app/) · [API health](https://i-map-one.vercel.app/api/health) · [Tài liệu API (Swagger)](https://i-map-one.vercel.app/api/docs) · [GitHub Issues](https://github.com/dpm14092006-UIT/iMap/issues)
 
 ## Giới thiệu
 
@@ -70,6 +70,8 @@ PostGIS hỗ trợ truy vấn báo cáo theo vùng và tìm tuyến ở gần s�
 
 Base URL là `https://i-map-one.vercel.app/api`. API trả JSON, dùng tọa độ `{lat, lng}` và tính khoảng cách, thời lượng bằng mét, giây. Các thao tác dành cho thành viên yêu cầu access token Supabase.
 
+**Tài liệu API tương tác (Swagger UI):** [i-map-one.vercel.app/api/docs](https://i-map-one.vercel.app/api/docs). Trang liệt kê mọi endpoint, tham số và ví dụ; bấm *Try it out* → *Execute* để gọi thử ngay trên trình duyệt. Bản máy đọc (OpenAPI 3.1): [`/api/docs/openapi.json`](https://i-map-one.vercel.app/api/docs/openapi.json).
+
 | Method và path | Công dụng |
 | --- | --- |
 | `GET /health`, `GET /push/config` | Kiểm tra API và Web Push. |
@@ -82,7 +84,7 @@ Base URL là `https://i-map-one.vercel.app/api`. API trả JSON, dùng tọa đ�
 | `POST /traffic-reports`, `POST /traffic-reports/:id/clearance` | Gửi và xác nhận báo cáo. |
 | `POST /route-stops/search`, `POST /route-stops/explore` | Tìm điểm ghé theo nhu cầu của thành viên. |
 
-[Health trực tuyến](https://i-map-one.vercel.app/api/health) · [Web Push config](https://i-map-one.vercel.app/api/push/config) · [Thông tin đồ thị OSM](https://i-map-one.vercel.app/api/routes/algorithm/graph)
+[Swagger UI](https://i-map-one.vercel.app/api/docs) · [Health trực tuyến](https://i-map-one.vercel.app/api/health) · [Web Push config](https://i-map-one.vercel.app/api/push/config) · [Thông tin đồ thị OSM](https://i-map-one.vercel.app/api/routes/algorithm/graph)
 
 ## Kết quả trên production
 
