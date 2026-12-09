@@ -4,7 +4,7 @@
 
 ![Ba phương án từ Chợ Bến Thành đến Dinh Độc Lập trên iMap](assets/imap-cover.png)
 
-[Web production](https://i-map-zzzf.vercel.app/) · [API health](https://i-map-one.vercel.app/api/health) · [Tài liệu API (Swagger)](https://i-map-one.vercel.app/api/docs) · [GitHub Issues](https://github.com/dpm14092006-UIT/iMap/issues)
+[Web production](https://i-map.io.vn/) · [API health](https://i-map-one.vercel.app/api/health) · [Tài liệu API (Swagger)](https://i-map-one.vercel.app/api/docs) · [GitHub Issues](https://github.com/dpm14092006-UIT/iMap/issues)
 
 ## Giới thiệu
 
@@ -60,7 +60,7 @@ PostGIS hỗ trợ truy vấn báo cáo theo vùng và tìm tuyến ở gần s�
 
 | Thành phần | Công nghệ và môi trường |
 | --- | --- |
-| Web | React, TypeScript, Vite, Tailwind CSS, MapLibre GL (2D/3D/4D) và API trình duyệt cho GPS, âm thanh và chia sẻ. [Vercel Web](https://i-map-zzzf.vercel.app/) |
+| Web | React, TypeScript, Vite, Tailwind CSS, MapLibre GL (2D/3D/4D) và API trình duyệt cho GPS, âm thanh và chia sẻ. [i-map.io.vn](https://i-map.io.vn/) |
 | API REST | Node.js, Express, TypeScript, Zod và Web Push/VAPID. [Vercel API](https://i-map-one.vercel.app/api/health) |
 | Cơ sở dữ liệu | Supabase Auth, PostgreSQL, PostGIS, RLS, Storage và Realtime. |
 | Dữ liệu bản đồ | Bản đồ nền: vApp (map.vapp.vn), dự phòng VietMap; VNSDI (Sentinel-2, bản đồ hành chính khi có token). VietMap cho tìm kiếm, định tuyến và ma trận. OpenStreetMap/Overpass chỉ làm dữ liệu cho trợ lý địa điểm và đồ thị thuật toán, không làm nền. Xem `docs/basemap/`. |
