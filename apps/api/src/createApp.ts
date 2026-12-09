@@ -3,6 +3,7 @@ import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { createContainer } from './compositionRoot.js';
 import { env, supabaseConfigured, webPushConfigured } from './config/env.js';
+import { createDocsRouter } from './docs/docsRouter.js';
 import { createVietmapBasemapRouter } from './modules/map/presentation/vietmapBasemapRouter.js';
 import { createVnsdiBasemapRouter } from './modules/map/presentation/vnsdiBasemapRouter.js';
 import { createPushRouter } from './modules/traffic/presentation/pushRouter.js';
@@ -107,6 +108,8 @@ export function createApp(container = createContainer()) {
     ),
   );
   app.get('/api/my-routes', notImplemented('Supabase saved routes'));
+  // Tài liệu API (Swagger UI): https://<api>/api/docs
+  app.use('/api/docs', createDocsRouter());
   app.use((req, res) =>
     res.status(404).json({
       error: {
